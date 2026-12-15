@@ -41,7 +41,7 @@ const ADMIN_NAV = [
     { label: 'PRP', href: 'page.html?p=tedavi-prp', id: 'tedavi-prp', child: true },
     { label: 'IV terapiler', href: 'page.html?p=tedavi-iv', id: 'tedavi-iv', child: true },
     { label: 'Ozon uygulamaları', href: 'page.html?p=tedavi-ozon', id: 'tedavi-ozon', child: true },
-    { label: 'Testler', id: 'testler', soon: true },
+    { label: 'Testler', href: 'page.html?p=testler', id: 'testler' },
     { label: 'Blog', href: 'posts.html?s=blog', id: 'blog' },
     { label: 'SSS', href: 'page.html?p=sss', id: 'sss' },
     { label: 'İletişim', href: 'page.html?p=contact', id: 'contact' },
