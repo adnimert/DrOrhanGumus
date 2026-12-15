@@ -193,7 +193,7 @@ async function importStaticPosts() {
         });
 
     if (!rows.length) return setMessage(listMessage, 'Aktarılacak yeni yazı yok; sayfadaki yazılar zaten panelde.');
-    if (!confirm(`Sayfadaki ${rows.length} yazı panele aktarılsın mı? Akıptan sonra bu yazılar buradan düzenlenir ve sayfadaki sabit kopyaları gizlenir.`)) return;
+    if (!confirm(`Sayfadaki ${rows.length} yazı panele aktarılsın mı? Aktarımdan sonra bu yazılar buradan düzenlenir ve sayfadaki sabit kopyaları gizlenir.`)) return;
     const { error } = await db.from('posts').insert(rows);
     if (error) return setMessage(listMessage, 'Aktarılamadı: ' + error.message, 'error');
     setMessage(listMessage, `${rows.length} yazı aktarıldı.`, 'ok');
