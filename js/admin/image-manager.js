@@ -30,6 +30,33 @@ function imageStoragePath(url) {
     return at === -1 ? null : decodeURIComponent(url.slice(at + marker.length));
 }
 
+function intervalField(slot) {
+    const key = `${slot}.interval`;
+    const input = el('input', { id: `interval-${slot}`, type: 'number', min: '3', max: '120', step: '1', value: '30' });
+    const note = el('p', { class: 'message', role: 'status' });
+    db.from('site_content').select('value').eq('key', key).maybeSingle().then(({ data }) => {
+        if (data?.value) input.value = String(data.value);
+    });
+    const save = async () => {
+        const seconds = Math.round(Number(input.value));
+        if (!Number.isFinite(seconds) || seconds < 3 || seconds > 120) {
+            note.className = 'message error';
+            note.textContent = 'Süre 3 ile 120 saniye arasında olmalıdır.';
+            return;
+        }
+        input.value = String(seconds);
+        const { error } = await db.from('site_content').upsert({ key, value: seconds }, { onConflict: 'key' });
+        note.className = 'message ' + (error ? 'error' : 'ok');
+        note.textContent = error ? 'Kaydedilemedi: ' + error.message : 'Geçiş süresi kaydedildi.';
+    };
+    return el('div', { class: 'row' },
+        el('label', { for: `interval-${slot}`, text: 'Fotoğraf geçiş süresi (saniye)' }),
+        input,
+        el('p', { class: 'hint', text: '3 ile 120 saniye arası. Varsayılan 30.' }),
+        el('div', { class: 'actions' }, el('button', { type: 'button', class: 'btn', text: 'Süreyi kaydet', onclick: save })),
+        note);
+}
+
 // host içine, verilen görsel alanı (slot) için yükleme ve sıralama arayüzünü kurar.
 function mountImageManager(host, slot, description, options = {}) {
     const showZoom = options.zoom !== false;
@@ -41,6 +68,7 @@ function mountImageManager(host, slot, description, options = {}) {
 
     host.append(
         el('p', { class: 'hint', text: description }),
+        ...(options.interval ? [intervalField(slot)] : []),
         el('div', { class: 'row' },
             el('label', { for: `files-${slot}`, text: 'Fotoğraf ekle' }),
             fileInput,

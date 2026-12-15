@@ -209,7 +209,7 @@ requireAdmin().then(async session => {
         for (const slot of pageDef.slots ?? []) {
             const body = el('div');
             sectionsEl.append(el('section', { class: 'card' }, el('h2', { text: slot.title }), body));
-            await mountImageManager(body, slot.key, slot.description, { zoom: !slot.single });
+            await mountImageManager(body, slot.key, slot.description, { zoom: !slot.single, interval: slot.interval });
         }
         sections.forEach(section => sectionsEl.append(sectionCard(section)));
         if (!sections.length && !(pageDef.slots ?? []).length) {

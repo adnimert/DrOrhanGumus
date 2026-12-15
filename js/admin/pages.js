@@ -6,7 +6,7 @@ const ADMIN_PAGES = {
         source: '../index.html',
         preview: '../index.html',
         slots: [
-            { key: 'home.hero', title: 'Hero fotoğrafları', description: 'Bir fotoğraf varsa sabit görünür. İki veya daha fazla fotoğraf varsa 30 saniyede bir sağdan sola kayarak değişir. Sıra, listedeki sıradır.' },
+            { key: 'home.hero', title: 'Hero fotoğrafları', interval: true, description: 'Bir fotoğraf varsa sabit görünür. İki veya daha fazla fotoğraf varsa aşağıdaki sürede bir sağdan sola kayarak değişir; ok tuşları ve mobilde kaydırma da çalışır. Sıra, listedeki sıradır.' },
             { key: 'home.about', title: 'Hekimi tanıyın fotoğrafı', single: true, description: 'Yalnızca listedeki ilk etkin fotoğraf gösterilir; yoksa sayfadaki varsayılan fotoğraf görünür.' }
         ]
     },
