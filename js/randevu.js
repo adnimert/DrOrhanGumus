@@ -8,7 +8,7 @@ const turnstileHost = form.querySelector('[data-turnstile]');
 // Gizlilik metni değiştiğinde artırın; her talepte kabul edilen sürüm saklanır.
 const CONSENT_VERSION = 'v1';
 // Cloudflare Turnstile etkinleştirildiğinde site anahtarı buraya yazılır (boşsa kapalı).
-const TURNSTILE_SITE_KEY = '';
+const TURNSTILE_SITE_KEY = '0x4AAAAAAGxdiVAYGtGz-S7W';
 const ENDPOINT = '/.netlify/functions/appointment';
 
 const defaultWhatsappNumber = '905441878780';
