@@ -4,7 +4,7 @@
 .home-hero.has-slides{background:#20322b}
 .hero-slides{position:absolute;top:0;right:0;bottom:0;left:38%;overflow:hidden;opacity:0;transition:opacity .6s ease;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%);mask-image:linear-gradient(90deg,transparent,#000 24%)}
 .has-slides .hero-slides{opacity:1}
-.hero-slides .slide{position:absolute;inset:0}
+.hero-slides .slide{position:absolute;inset:0;overflow:hidden}
 .hero-slides .slide img{display:block;width:100%;height:100%;object-fit:cover}
 .hero-controls{position:absolute;left:32px;bottom:22px;z-index:3;display:flex;align-items:center;gap:10px}
 .hero-dots{display:flex;gap:8px}

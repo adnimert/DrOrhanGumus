@@ -59,22 +59,28 @@ function render() {
     rows.forEach((row, index) => list.append(card(row, index)));
 }
 
+function applyView(img, y, zoom) {
+    img.style.objectPosition = `50% ${y}%`;
+    img.style.transformOrigin = `50% ${y}%`;
+    img.style.transform = `scale(${zoom / 100})`;
+}
+
 function card(row, index) {
     const img = el('img', { src: row.image_url, alt: '' });
-    img.style.objectPosition = `${row.focus_x}% ${row.focus_y}%`;
+    applyView(img, row.focus_y, row.zoom);
 
-    const range = (label, name) => {
+    const range = (label, name, min, max, step) => {
         const output = el('span', { text: `${row[name]}%` });
-        const input = el('input', { type: 'range', min: '0', max: '100', value: String(row[name]), 'aria-label': label });
+        const input = el('input', { type: 'range', min, max, step, value: String(row[name]), 'aria-label': label });
         input.addEventListener('input', () => {
             output.textContent = `${input.value}%`;
-            img.style.objectPosition = `${xInput.value}% ${yInput.value}%`;
+            applyView(img, Number(yInput.value), Number(zoomInput.value));
         });
         return { input, field: el('div', { class: 'row' }, el('label', { text: label }), input, output) };
     };
-    const x = range('Yatay odak noktası', 'focus_x');
-    const y = range('Dikey odak noktası', 'focus_y');
-    const xInput = x.input;
+    const zoom = range('Ölçek (yakınlaştırma)', 'zoom', '100', '300', '5');
+    const y = range('Dikey konum', 'focus_y', '0', '100', '1');
+    const zoomInput = zoom.input;
     const yInput = y.input;
 
     const alt = el('input', { type: 'text', maxlength: '200', value: row.alt, 'aria-label': 'Alt metin' });
@@ -84,8 +90,8 @@ function card(row, index) {
     const save = async () => {
         const { error } = await db.from('site_images').update({
             alt: alt.value.trim(),
-            focus_x: Number(xInput.value),
             focus_y: Number(yInput.value),
+            zoom: Number(zoomInput.value),
             active: active.checked
         }).eq('id', row.id);
         setMessage(error ? 'Kaydedilemedi: ' + error.message : 'Kaydedildi.', error ? 'error' : 'ok');
@@ -95,7 +101,7 @@ function card(row, index) {
         el('div', {}, el('div', { class: 'img-preview' }, img), el('p', { class: 'hint', text: `${index + 1}. sıra` })),
         el('div', {},
             el('div', { class: 'row' }, el('label', { text: 'Alt metin (görme engelliler için açıklama)' }), alt),
-            x.field,
+            zoom.field,
             y.field,
             el('div', { class: 'row' }, active, el('label', { for: `active-${row.id}`, class: 'inline', text: ' Sitede göster' })),
             el('div', { class: 'actions' },

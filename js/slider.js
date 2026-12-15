@@ -6,7 +6,7 @@
     if (!host) return;
 
     const { data, error } = await db.from('site_images')
-        .select('image_url, alt, focus_x, focus_y')
+        .select('image_url, alt, focus_y, zoom')
         .eq('slot', host.dataset.sliderSlot)
         .eq('active', true)
         .order('sort_order', { ascending: true });
@@ -24,7 +24,9 @@
     const slides = data.map(item => {
         const img = make('img', { alt: item.alt, decoding: 'async' });
         img.src = item.image_url;
-        img.style.objectPosition = `${item.focus_x}% ${item.focus_y}%`;
+        img.style.objectPosition = `50% ${item.focus_y}%`;
+        img.style.transformOrigin = `50% ${item.focus_y}%`;
+        img.style.transform = `scale(${item.zoom / 100})`;
         const slide = make('div', { class: 'slide' });
         slide.append(img);
         return slide;
