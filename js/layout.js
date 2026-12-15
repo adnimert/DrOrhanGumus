@@ -14,7 +14,7 @@ const whatsappUrl = 'https://wa.me/905441878780?text=' + encodeURIComponent('Mer
 const currentPage = location.pathname.split('/').pop() || 'index.html';
 const renderNavigation = list => list.map(([url, label]) => `<li><a href="${url}"${url === currentPage || (url === 'services.html' && currentPage.startsWith('tedavi-')) ? ' aria-current="page"' : ''}>${label}</a></li>`).join('');
 const navigation = renderNavigation(pages);
-const desktopNavigation = renderNavigation(pages.filter(([url]) => url !== 'contact.html'));
+const desktopNavigation = navigation;
 
 document.querySelector('[data-site-header]').innerHTML = `
     <div class="topbar"><div class="container topbar-inner"><span data-cms="site.topbar">SAĞLIK &amp; İYİ YAŞAM</span><a href="tel:+905441878780" data-cms="site.phone" data-cms-href="site.phone" data-cms-href-format="tel">+90 (544) 187 87 80 <span aria-hidden="true">↗</span></a></div></div>

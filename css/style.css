@@ -76,3 +76,8 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .form-success{margin:0;padding:14px 16px;border-left:4px solid var(--gold,#b08d57);background:rgba(176,141,87,.1);font-weight:600}
 .appointment-form .button-quiet{margin-left:8px}
+.button{gap:10px;white-space:nowrap;text-align:center;line-height:1.2}
+.header-cta{flex-shrink:0;margin-left:8px}
+.desktop-nav ul{flex-wrap:nowrap}
+.desktop-nav a{white-space:nowrap}
+.hero-actions,.cta-inner>.button{flex-shrink:0}
