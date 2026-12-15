@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Randevu talepleri | Yönetim paneli</title>
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/vendor/supabase.js" defer></script>
+    <script src="../js/admin/config.js" defer></script>
+    <script src="../js/admin/common.js" defer></script>
+    <script src="../js/admin/appointments.js" defer></script>
+</head>
+<body data-page="appointments">
+    <header class="admin-header"><nav data-admin-nav aria-label="Yönetim menüsü"></nav></header>
+    <main class="admin-main">
+        <section class="card">
+            <div class="toolbar">
+                <h1>Randevu talepleri</h1>
+                <div>
+                    <label for="filter" class="hint">Duruma göre süz</label>
+                    <select id="filter" data-filter>
+                        <option value="">Tümü</option>
+                        <option value="new">Yeni</option>
+                        <option value="contacted">Arandı</option>
+                        <option value="done">Tamamlandı</option>
+                        <option value="cancelled">İptal</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Tarih</th><th>Ad soyad</th><th>Telefon</th><th>Konu</th><th>Tercih</th><th>Rıza</th><th>Durum</th><th></th></tr></thead>
+                    <tbody data-list></tbody>
+                </table>
+            </div>
+            <p class="message" data-message role="status"></p>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Yönetim paneli</title>
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/vendor/supabase.js" defer></script>
+    <script src="../js/admin/config.js" defer></script>
+    <script src="../js/admin/common.js" defer></script>
+    <script src="../js/admin/dashboard.js" defer></script>
+</head>
+<body data-page="index">
+    <header class="admin-header"><nav data-admin-nav aria-label="Yönetim menüsü"></nav></header>
+    <main class="admin-main">
+        <h1>Özet</h1>
+        <div class="stats">
+            <div class="stat"><strong data-count="appointments-new">…</strong><span>Yeni randevu talebi</span></div>
+            <div class="stat"><strong data-count="appointments-all">…</strong><span>Toplam randevu talebi</span></div>
+            <div class="stat"><strong data-count="posts-published">…</strong><span>Yayında yazı</span></div>
+            <div class="stat"><strong data-count="posts-draft">…</strong><span>Taslak yazı</span></div>
+        </div>
+        <div class="card">
+            <p><a href="posts.html">Yazıları yönet</a> · <a href="appointments.html">Randevu taleplerini görüntüle</a></p>
+        </div>
+    </main>
+</body>
+</html>

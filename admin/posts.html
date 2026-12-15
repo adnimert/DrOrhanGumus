@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Yazılar | Yönetim paneli</title>
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/vendor/supabase.js" defer></script>
+    <script src="../js/admin/config.js" defer></script>
+    <script src="../js/admin/common.js" defer></script>
+    <script src="../js/admin/posts.js" defer></script>
+</head>
+<body data-page="posts">
+    <header class="admin-header"><nav data-admin-nav aria-label="Yönetim menüsü"></nav></header>
+    <main class="admin-main">
+        <section class="card" data-list-section>
+            <div class="toolbar"><h1>Yazılar</h1><button class="btn" type="button" data-new>Yeni yazı</button></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Başlık</th><th>Durum</th><th>Güncelleme</th><th></th></tr></thead>
+                    <tbody data-list></tbody>
+                </table>
+            </div>
+            <p class="message" data-list-message></p>
+        </section>
+
+        <section class="card" data-editor hidden>
+            <h2 data-editor-title>Yeni yazı</h2>
+            <form data-form novalidate>
+                <div class="row"><label for="title">Başlık</label><input id="title" name="title" type="text" maxlength="200" required></div>
+                <div class="row">
+                    <label for="slug">Adres (slug)</label>
+                    <input id="slug" name="slug" type="text" maxlength="100" required pattern="[a-z0-9]+(-[a-z0-9]+)*">
+                    <p class="hint">Yalnızca küçük harf, rakam ve tire. Başlıktan otomatik üretilir.</p>
+                </div>
+                <div class="row"><label for="category">Kategori</label><input id="category" name="category" type="text" maxlength="60"></div>
+                <div class="row"><label for="excerpt">Özet</label><textarea class="short" id="excerpt" name="excerpt" maxlength="500"></textarea></div>
+                <div class="row">
+                    <label for="body">İçerik</label>
+                    <textarea id="body" name="body"></textarea>
+                    <p class="hint">Düz metin. Paragrafları boş satırla ayırın.</p>
+                </div>
+                <div class="row">
+                    <label for="image">Görsel</label>
+                    <input id="image" type="file" accept="image/jpeg,image/png,image/webp">
+                    <p class="hint">JPEG, PNG veya WebP, en fazla 5 MB.</p>
+                    <input id="image_url" name="image_url" type="url" placeholder="https://..." aria-label="Görsel adresi">
+                    <img class="preview" data-preview alt="" hidden>
+                </div>
+                <div class="row">
+                    <label for="status">Durum</label>
+                    <select id="status" name="status"><option value="draft">Taslak</option><option value="published">Yayında</option></select>
+                </div>
+                <div class="actions">
+                    <button class="btn" type="submit">Kaydet</button>
+                    <button class="btn btn-quiet" type="button" data-cancel>Vazgeç</button>
+                    <button class="btn btn-danger" type="button" data-delete hidden>Sil</button>
+                </div>
+                <p class="message" data-message role="status"></p>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

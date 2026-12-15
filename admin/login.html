@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Yönetici girişi</title>
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/vendor/supabase.js" defer></script>
+    <script src="../js/admin/config.js" defer></script>
+    <script src="../js/admin/common.js" defer></script>
+    <script src="../js/admin/login.js" defer></script>
+</head>
+<body data-page="login">
+    <main class="login-box card">
+        <h1>Yönetici girişi</h1>
+        <form data-login-form>
+            <div class="row"><label for="email">E-posta</label><input id="email" name="email" type="email" autocomplete="username" required></div>
+            <div class="row"><label for="password">Şifre</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+            <button class="btn" type="submit">Giriş yap</button>
+            <p class="message" data-message role="alert"></p>
+        </form>
+    </main>
+</body>
+</html>
