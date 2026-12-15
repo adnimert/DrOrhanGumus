@@ -3,12 +3,17 @@
 body{margin:0;font:16px/1.5 "DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 h1,h2{font-family:"Playfair Display",Georgia,serif;margin:0 0 16px}
 a{color:var(--accent)}
-.admin-header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 24px}
-.admin-header nav{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
-.admin-header ul{display:flex;gap:16px;list-style:none;margin:0;padding:0;flex:1}
-.admin-header a{text-decoration:none;color:var(--muted);padding:6px 2px}
-.admin-header a[aria-current=page]{color:var(--ink);font-weight:700;border-bottom:2px solid var(--accent)}
-.admin-main{max-width:1000px;margin:0 auto;padding:32px 24px 64px}
+.admin-header{position:fixed;top:0;bottom:0;left:0;width:240px;overflow:auto;background:var(--card);border-right:1px solid var(--line);padding:20px 14px}
+.admin-header nav{display:flex;flex-direction:column;align-items:stretch;gap:16px}
+.admin-header ul{display:flex;flex-direction:column;gap:2px;list-style:none;margin:0;padding:0}
+.admin-header a,.nav-soon{display:block;padding:7px 10px;border-radius:6px;text-decoration:none;color:var(--muted)}
+.admin-header a:hover{background:var(--bg)}
+.admin-header a[aria-current=page]{color:var(--ink);font-weight:700;background:var(--bg)}
+.nav-group{margin-top:12px;padding:0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.nav-soon{opacity:.6;cursor:default}
+.nav-soon small{margin-left:6px;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:0 6px}
+.admin-main{max-width:1120px;margin:0 0 0 240px;padding:32px 32px 64px}
+@media(max-width:800px){.admin-header{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line)}.admin-main{margin:0 auto;padding:24px 16px 48px}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;margin-bottom:24px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}

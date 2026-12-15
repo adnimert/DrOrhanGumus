@@ -56,7 +56,8 @@ const bands = [
     { max: 100, title: 'Yüksek düzeyde', text: 'Yanıtlarınız bu alanda sizi belirgin biçimde etkileyen yakınmalar olduğunu düşündürüyor. Muayene olarak değerlendirmek faydalı olabilir.' }
 ];
 
-const whatsappNumber = '905441878780';
+const defaultWhatsappNumber = '905441878780';
+const currentWhatsappNumber = () => String(window.cmsContent?.['site.whatsapp'] ?? defaultWhatsappNumber).replace(/\D/g, '');
 const cardsHost = document.querySelector('[data-test-cards]');
 const listHost = document.querySelector('[data-test-list]');
 const quizHost = document.querySelector('[data-quiz]');
@@ -107,7 +108,7 @@ function startQuiz(test) {
                 <h3>Size uygun okumalar</h3>
                 <ul>${test.links.map(([label, url]) => `<li><a class="text-link" href="${url}">${label}</a></li>`).join('')}</ul>
                 <p class="notice">Bu sonuç tanı değildir; hekim görüşmesinin yerini tutmaz. Ani başlayan şiddetli yakınmalar, nefes darlığı, göğüs ağrısı veya bilinç değişikliğinde 112'yi arayın.</p>
-                <div class="quiz-actions"><a class="button button-gold" href="https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener noreferrer">Sonucu WhatsApp ile iletin</a><button class="button button-quiet" type="button" data-restart>Başka test seçin</button></div>
+                <div class="quiz-actions"><a class="button button-gold" href="https://wa.me/${currentWhatsappNumber()}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener noreferrer">Sonucu WhatsApp ile iletin</a><button class="button button-quiet" type="button" data-restart>Başka test seçin</button></div>
             </div>`;
         quizHost.querySelector('[data-restart]').addEventListener('click', closeQuiz);
         quizHost.querySelector('h2').setAttribute('tabindex', '-1');

@@ -1,6 +1,7 @@
 const form = document.querySelector('[data-appointment-form]');
 const errorBox = document.querySelector('[data-form-error]');
-const whatsappNumber = '905441878780';
+const defaultWhatsappNumber = '905441878780';
+const currentWhatsappNumber = () => String(window.cmsContent?.['site.whatsapp'] ?? defaultWhatsappNumber).replace(/\D/g, '');
 
 form.addEventListener('submit', event => {
     event.preventDefault();
@@ -22,5 +23,5 @@ form.addEventListener('submit', event => {
     const lines = ['Merhaba, randevu talebim var.', `Ad soyad: ${name}`, `Telefon: ${phone}`, `Konu: ${data.get('konu')}`];
     if (data.get('tercih').trim()) lines.push(`Tercih edilen zaman: ${data.get('tercih').trim()}`);
     if (data.get('not').trim()) lines.push(`Not: ${data.get('not').trim()}`);
-    window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    window.open(`https://wa.me/${currentWhatsappNumber()}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
 });

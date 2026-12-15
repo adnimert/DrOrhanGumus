@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Değişiklik geçmişi | Yönetim paneli</title>
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/vendor/supabase.js" defer></script>
+    <script src="../js/supabase-client.js" defer></script>
+    <script src="../js/admin/common.js" defer></script>
+    <script src="../js/admin/history.js" defer></script>
+</head>
+<body data-page="history">
+    <header class="admin-header"><nav data-admin-nav aria-label="Yönetim menüsü"></nav></header>
+    <main class="admin-main">
+        <section class="card">
+            <h1>Değişiklik geçmişi</h1>
+            <p class="hint">Sayfa içeriklerinde yapılan son 100 değişiklik. "Geri al", alanı o değişiklikten önceki değerine döndürür.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Tarih</th><th>Alan</th><th>Önce</th><th>Sonra</th><th></th></tr></thead>
+                    <tbody data-list></tbody>
+                </table>
+            </div>
+            <p class="message" data-message role="status"></p>
+        </section>
+    </main>
+</body>
+</html>

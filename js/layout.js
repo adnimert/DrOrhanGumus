@@ -17,7 +17,7 @@ const navigation = renderNavigation(pages);
 const desktopNavigation = renderNavigation(pages.filter(([url]) => url !== 'contact.html'));
 
 document.querySelector('[data-site-header]').innerHTML = `
-    <div class="topbar"><div class="container topbar-inner"><span>SAĞLIK &amp; İYİ YAŞAM</span><a href="tel:+905441878780">+90 (544) 187 87 80 <span aria-hidden="true">↗</span></a></div></div>
+    <div class="topbar"><div class="container topbar-inner"><span data-cms="site.topbar">SAĞLIK &amp; İYİ YAŞAM</span><a href="tel:+905441878780" data-cms="site.phone" data-cms-href="site.phone" data-cms-href-format="tel">+90 (544) 187 87 80 <span aria-hidden="true">↗</span></a></div></div>
     <header class="site-header"><div class="container header-inner">
         <a class="brand" href="index.html" aria-label="Dr. Orhan Gümüş ana sayfa"><img class="brand-logo" src="https://static.wixstatic.com/media/376e77_1436319ffa2442c7b24601b456687130~mv2.png/v1/fill/w_648,h_160,al_c,q_90/logo.png" alt="Dr. Orhan Gümüş"></a>
         <nav class="desktop-nav" aria-label="Ana menü"><ul>${desktopNavigation}</ul></nav>
@@ -27,13 +27,13 @@ document.querySelector('[data-site-header]').innerHTML = `
 
 document.querySelector('[data-site-footer]').innerHTML = `
     <footer class="site-footer"><div class="container footer-grid">
-        <div><a class="brand footer-brand" href="index.html"><img class="brand-logo" src="https://static.wixstatic.com/media/376e77_1436319ffa2442c7b24601b456687130~mv2.png/v1/fill/w_648,h_160,al_c,q_90/logo.png" alt="Dr. Orhan Gümüş"></a><p>Sağlığa ve iyi yaşama bütüncül bir bakış.</p></div>
+        <div><a class="brand footer-brand" href="index.html"><img class="brand-logo" src="https://static.wixstatic.com/media/376e77_1436319ffa2442c7b24601b456687130~mv2.png/v1/fill/w_648,h_160,al_c,q_90/logo.png" alt="Dr. Orhan Gümüş"></a><p data-cms="site.footer.tagline">Sağlığa ve iyi yaşama bütüncül bir bakış.</p></div>
         <div><h2>Keşfedin</h2><ul><li><a href="about.html">Hakkımda</a></li><li><a href="oneriler.html">Öneriler</a></li><li><a href="services.html">Tedaviler</a></li><li><a href="blog.html">Blog</a></li></ul></div>
         <div><h2>Bilgi</h2><ul><li><a href="sss.html">Sık sorulan sorular</a></li><li><a href="hazirlik-listesi.html">Görüşme hazırlığı</a></li><li><a href="privacy.html">Gizlilik ve çerezler</a></li><li><a href="contact.html">İletişim</a></li></ul></div>
-        <div><h2>İletişim</h2><p><a href="tel:+905441878780">+90 (544) 187 87 80</a><br><a href="mailto:tabip.orhangumus@gmail.com">tabip.orhangumus@gmail.com</a></p><a class="footer-link" href="contact.html">İletişim sayfası ↗</a></div>
-    </div><div class="container footer-bottom">© ${new Date().getFullYear()} Dr. Orhan Gümüş <span>Sağlıkla kalın.</span></div></footer>`;
+        <div><h2>İletişim</h2><p><a href="tel:+905441878780" data-cms="site.phone" data-cms-href="site.phone" data-cms-href-format="tel">+90 (544) 187 87 80</a><br><a href="mailto:tabip.orhangumus@gmail.com" data-cms="site.email" data-cms-href="site.email" data-cms-href-format="mailto">tabip.orhangumus@gmail.com</a></p><a class="footer-link" href="contact.html">İletişim sayfası ↗</a></div>
+    </div><div class="container footer-bottom">© ${new Date().getFullYear()} Dr. Orhan Gümüş <span data-cms="site.footer.bottom">Sağlıkla kalın.</span></div></footer>`;
 
-document.body.insertAdjacentHTML('beforeend', `<a class="whatsapp-float" href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ile yazın (yeni sekmede açılır)">WhatsApp</a>`);
+document.body.insertAdjacentHTML('beforeend', `<a class="whatsapp-float" href="${whatsappUrl}" data-cms-href="site.whatsapp" data-cms-href-format="wa" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ile yazın (yeni sekmede açılır)">WhatsApp</a>`);
 
 function openLinkedArticle() {
     const fragment = location.hash.slice(1);

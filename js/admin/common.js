@@ -28,18 +28,33 @@ async function requireAdmin() {
     return session;
 }
 
+const ADMIN_NAV = [
+    { label: 'Özet', href: 'index.html', id: 'index' },
+    { group: 'Sayfalar' },
+    { label: 'Ana sayfa', href: 'page.html?p=home', id: 'home' },
+    { label: 'Hakkımda', href: 'page.html?p=about', id: 'about' },
+    { label: 'Öneriler', id: 'oneriler', soon: true },
+    { label: 'Tedaviler', id: 'tedaviler', soon: true },
+    { label: 'Testler', id: 'testler', soon: true },
+    { label: 'Blog', href: 'posts.html', id: 'blog' },
+    { label: 'SSS', id: 'sss', soon: true },
+    { label: 'İletişim', href: 'page.html?p=contact', id: 'contact' },
+    { label: 'Genel ayarlar', href: 'page.html?p=general', id: 'general' },
+    { group: 'Yönetim' },
+    { label: 'Randevu talepleri', href: 'appointments.html', id: 'appointments' },
+    { label: 'Değişiklik geçmişi', href: 'history.html', id: 'history' }
+];
+
 function renderAdminNav() {
     const host = document.querySelector('[data-admin-nav]');
     if (!host) return;
-    const current = document.body.dataset.page;
-    const links = [
-        ['index.html', 'Özet', 'index'],
-        ['posts.html', 'Yazılar', 'posts'],
-        ['images.html', 'Görseller', 'images'],
-        ['appointments.html', 'Randevu talepleri', 'appointments']
-    ];
-    const list = el('ul', {}, ...links.map(([href, label, id]) =>
-        el('li', {}, el('a', { href, text: label, ...(id === current ? { 'aria-current': 'page' } : {}) }))));
+    const body = document.body.dataset.page;
+    const current = body === 'page' ? new URLSearchParams(location.search).get('p') : body;
+    const list = el('ul', {}, ...ADMIN_NAV.map(item => {
+        if (item.group) return el('li', { class: 'nav-group', text: item.group });
+        if (item.soon) return el('li', {}, el('span', { class: 'nav-soon', text: item.label }, el('small', { text: 'Yakında' })));
+        return el('li', {}, el('a', { href: item.href, text: item.label, ...(item.id === current ? { 'aria-current': 'page' } : {}) }));
+    }));
     const logout = el('button', {
         type: 'button',
         class: 'btn btn-quiet',
