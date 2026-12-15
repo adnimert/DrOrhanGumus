@@ -103,3 +103,34 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
 .form-section .treatment-content{max-width:900px}
 @media(max-width:850px){.contact-layout{grid-template-columns:1fr;gap:35px}.contact-photo{height:300px}}
 @media(max-width:700px){.quick-grid,.form-pair{grid-template-columns:1fr}.contact-details{grid-template-columns:1fr}.appointment-form{padding:22px 18px}}
+
+/* Genel düzen iyileştirmeleri */
+.cta-actions{display:flex;gap:12px;flex-wrap:wrap}
+.cta-band .button-outline{border-color:rgba(245,242,235,.75)}
+.service-list{gap:20px}
+.service-detail{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;transition:border-color .15s,box-shadow .15s,transform .15s}
+.service-detail:hover{border-color:var(--gold);box-shadow:0 10px 26px rgba(46,71,62,.1);transform:translateY(-2px)}
+.value{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:16px;padding:24px}
+.topic-nav{gap:10px}
+.topic-nav a{padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none;font-size:14px;white-space:nowrap;transition:border-color .15s,background .15s}
+.topic-nav a:hover{border-color:var(--gold);background:var(--soft)}
+.more-button,.faq-toggle{margin:28px 0 0;cursor:pointer}
+.faq-toggle{margin:0 0 18px}
+.more-button[hidden],.faq-toggle[hidden]{display:none}
+.related-section{padding:48px 0 8px}
+.related-section h2{font-size:24px;margin:0 0 18px}
+.related-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px}
+.related-list a{display:inline-block;padding:12px 20px;background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--gold-dark);font-weight:700;text-decoration:none}
+.related-list a:hover{border-color:var(--gold)}
+.toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:22px 0 34px;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.toc strong{flex-basis:100%;font-size:13px;color:var(--gold-dark);text-transform:uppercase;letter-spacing:.06em}
+.toc a{padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;text-decoration:none;color:var(--ink)}
+.toc a:hover{border-color:var(--gold)}
+.treatment-content h2{scroll-margin-top:100px}
+.checklist{display:grid;gap:12px;margin:24px 0}
+.checklist label{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px;line-height:1.5;cursor:pointer}
+.checklist input{width:22px;height:22px;margin-top:1px;flex:none;accent-color:var(--gold)}
+.page-hero~.content-section .split-layout .image-frame{position:sticky;top:110px;align-self:start}
+.not-found-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+@media(max-width:850px){.page-hero~.content-section .split-layout .image-frame{position:static}.topic-nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}.service-detail{padding:22px}}
+@media print{.cta-band,.related-section,.toc,.more-button,.faq-toggle{display:none}}

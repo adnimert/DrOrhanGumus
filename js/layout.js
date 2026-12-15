@@ -52,3 +52,29 @@ window.addEventListener('hashchange', openLinkedArticle);
 openLinkedArticle();
 
 document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+
+// Sayfa sonu iletişim bandı ve tedavi sayfalarında diğer uygulamalar.
+const treatmentPages = [
+    ['tedavi-hacamat.html', 'Hacamat'],
+    ['tedavi-suluk.html', 'Sülük Tedavisi'],
+    ['tedavi-akupunktur.html', 'Akupunktur'],
+    ['tedavi-prp.html', 'PRP'],
+    ['tedavi-iv.html', 'IV Terapiler'],
+    ['tedavi-ozon.html', 'Ozon Uygulamaları']
+];
+const footerHost = document.querySelector('[data-site-footer]');
+if (footerHost && currentPage.startsWith('tedavi-')) {
+    footerHost.insertAdjacentHTML('beforebegin', `
+    <section class="related-section"><div class="container"><h2>Diğer uygulamalar</h2><ul class="related-list">${treatmentPages.filter(([url]) => url !== currentPage).map(([url, label]) => `<li><a href="${url}">${label} <span aria-hidden="true">↗</span></a></li>`).join('')}</ul></div></section>`);
+}
+if (footerHost && !document.querySelector('.cta-band') && !['contact.html', '404.html', 'hazirlik-listesi.html'].includes(currentPage)) {
+    footerHost.insertAdjacentHTML('beforebegin', `
+    <section class="cta-band"><div class="container cta-inner"><div><p class="eyebrow light">RANDEVU VE BİLGİ</p><h2>Sorularınız için bize ulaşın.</h2></div><div class="cta-actions"><a class="button button-gold" href="contact.html#randevu">Randevu talebi</a><a class="button button-outline" href="tel:+905441878780" data-cms-href="site.phone" data-cms-href-format="tel">Ara</a><a class="button button-outline" href="${whatsappUrl}" data-cms-href="site.whatsapp" data-cms-href-format="wa" target="_blank" rel="noopener noreferrer">WhatsApp</a></div></div></section>`);
+}
+
+if (['blog.html', 'sss.html', 'privacy.html'].includes(currentPage)) {
+    const script = document.createElement('script');
+    script.src = 'js/page-extras.js';
+    script.defer = true;
+    document.head.append(script);
+}
