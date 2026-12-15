@@ -52,6 +52,11 @@
                     <img class="preview" data-preview alt="" hidden>
                 </div>
                 <div class="row">
+                    <label for="source_url">Kaynak linki (isteğe bağlı)</label>
+                    <input id="source_url" name="source_url" type="url" maxlength="500" pattern="https://.*" placeholder="https://...">
+                    <p class="hint">Varsa yazının altında "Kaynak" bağlantısı olarak görünür. Yalnızca https:// ile başlayan adresler kabul edilir.</p>
+                </div>
+                <div class="row">
                     <label for="status">Durum</label>
                     <select id="status" name="status"><option value="draft">Taslak</option><option value="published">Yayında</option></select>
                 </div>

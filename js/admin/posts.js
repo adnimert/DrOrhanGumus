@@ -3,7 +3,8 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 const SECTIONS = {
     blog: { label: 'Blog', source: '../blog.html' },
-    oneriler: { label: 'Öneriler', source: '../oneriler.html' }
+    oneriler: { label: 'Öneriler', source: '../oneriler.html' },
+    yayinlar: { label: 'Yayınlarım' }
 };
 const section = SECTIONS[new URLSearchParams(location.search).get('s')] ? new URLSearchParams(location.search).get('s') : 'blog';
 
@@ -89,7 +90,7 @@ async function openEditor(id) {
         if (error) {
             setMessage(message, 'Yazı yüklenemedi: ' + error.message, 'error');
         } else {
-            for (const name of ['title', 'slug', 'category', 'excerpt', 'body', 'image_url', 'image_alt', 'status']) {
+            for (const name of ['title', 'slug', 'category', 'excerpt', 'body', 'image_url', 'image_alt', 'source_url', 'status']) {
                 form.elements[name].value = data[name] ?? '';
             }
             updatePreview();
@@ -129,6 +130,7 @@ async function savePost(event) {
         body: form.body.value,
         image_url: form.image_url.value.trim() || null,
         image_alt: form.image_alt.value.trim() || null,
+        source_url: form.source_url.value.trim() || null,
         section,
         status
     };
@@ -204,6 +206,7 @@ requireAdmin().then(session => {
     if (!session) return;
     document.querySelector('[data-section-title]').textContent = SECTIONS[section].label;
     document.title = `${SECTIONS[section].label} | Yönetim paneli`;
+    document.querySelector('[data-import]').hidden = !SECTIONS[section].source;
     document.querySelector('[data-import]').addEventListener('click', importStaticPosts);
     document.querySelector('[data-new]').addEventListener('click', () => openEditor(null));
     document.querySelector('[data-cancel]').addEventListener('click', closeEditor);

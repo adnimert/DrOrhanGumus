@@ -81,3 +81,6 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
 .desktop-nav ul{flex-wrap:nowrap}
 .desktop-nav a{white-space:nowrap}
 .hero-actions,.cta-inner>.button{flex-shrink:0}
+
+@media(max-width:850px){.mobile-nav nav{left:20px;right:20px;margin-top:10px;padding:8px 22px 14px;border-radius:20px;box-shadow:0 16px 36px rgba(46,71,62,.18)}.mobile-nav a{padding:13px 0}.mobile-nav li:last-child a{border-bottom:0}}
+@media(min-width:851px) and (max-width:1100px){.header-cta{display:none}.desktop-nav ul{gap:12px}}

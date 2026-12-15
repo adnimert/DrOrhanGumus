@@ -4,6 +4,7 @@ const pages = [
     ['oneriler.html', 'Öneriler'],
     ['services.html', 'Tedaviler'],
     ['testler.html', 'Testler'],
+    ['yayinlarim.html', 'Yayınlarım'],
     ['blog.html', 'Blog'],
     ['sss.html', 'SSS'],
     ['contact.html', 'İletişim']
@@ -28,7 +29,7 @@ document.querySelector('[data-site-header]').innerHTML = `
 document.querySelector('[data-site-footer]').innerHTML = `
     <footer class="site-footer"><div class="container footer-grid">
         <div><a class="brand footer-brand" href="index.html"><img class="brand-logo" src="https://static.wixstatic.com/media/376e77_1436319ffa2442c7b24601b456687130~mv2.png/v1/fill/w_648,h_160,al_c,q_90/logo.png" alt="Dr. Orhan Gümüş"></a><p data-cms="site.footer.tagline">Sağlığa ve iyi yaşama bütüncül bir bakış.</p></div>
-        <div><h2>Keşfedin</h2><ul><li><a href="about.html">Hakkımda</a></li><li><a href="oneriler.html">Öneriler</a></li><li><a href="services.html">Tedaviler</a></li><li><a href="blog.html">Blog</a></li></ul></div>
+        <div><h2>Keşfedin</h2><ul><li><a href="about.html">Hakkımda</a></li><li><a href="oneriler.html">Öneriler</a></li><li><a href="services.html">Tedaviler</a></li><li><a href="yayinlarim.html">Yayınlarım</a></li><li><a href="blog.html">Blog</a></li></ul></div>
         <div><h2>Bilgi</h2><ul><li><a href="sss.html">Sık sorulan sorular</a></li><li><a href="hazirlik-listesi.html">Görüşme hazırlığı</a></li><li><a href="privacy.html">Gizlilik ve çerezler</a></li><li><a href="contact.html">İletişim</a></li></ul></div>
         <div><h2>İletişim</h2><p><a href="tel:+905441878780" data-cms="site.phone" data-cms-href="site.phone" data-cms-href-format="tel">+90 (544) 187 87 80</a><br><a href="mailto:tabip.orhangumus@gmail.com" data-cms="site.email" data-cms-href="site.email" data-cms-href-format="mailto">tabip.orhangumus@gmail.com</a></p><a class="footer-link" href="contact.html">İletişim sayfası ↗</a></div>
     </div><div class="container footer-bottom">© ${new Date().getFullYear()} Dr. Orhan Gümüş <span data-cms="site.footer.bottom">Sağlıkla kalın.</span></div></footer>`;

@@ -69,3 +69,9 @@ label.inline{display:inline;font-weight:400}
 input[type=range],input[type=checkbox]{width:auto;box-shadow:none}
 input[type=range]{width:100%;padding:0}
 @media(max-width:700px){.img-card{grid-template-columns:1fr}.card{padding:20px}}
+.nav-parent{display:flex;align-items:center;gap:2px}.nav-parent>a{flex:1}
+.nav-toggle{flex:none;width:34px;height:34px;border:0;border-radius:8px;background:transparent;cursor:pointer;position:relative}
+.nav-toggle:hover{background:rgba(255,255,255,.1)}
+.nav-toggle::before{content:'';position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-6px 0 0 -4px;border:solid rgba(255,255,255,.8);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+.nav-toggle[aria-expanded=true]::before{transform:rotate(45deg)}
+.nav-sub{margin:2px 0 4px!important;padding-left:6px!important}

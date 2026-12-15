@@ -34,7 +34,7 @@ const ADMIN_NAV = [
     { label: 'Ana sayfa', href: 'page.html?p=home', id: 'home' },
     { label: 'Hakkımda', href: 'page.html?p=about', id: 'about' },
     { label: 'Öneriler', href: 'posts.html?s=oneriler', id: 'oneriler' },
-    { label: 'Tedaviler', href: 'page.html?p=services', id: 'services' },
+    { label: 'Tedaviler', href: 'page.html?p=services', id: 'services', parent: true },
     { label: 'Hacamat', href: 'page.html?p=tedavi-hacamat', id: 'tedavi-hacamat', child: true },
     { label: 'Sülük tedavisi', href: 'page.html?p=tedavi-suluk', id: 'tedavi-suluk', child: true },
     { label: 'Akupunktur', href: 'page.html?p=tedavi-akupunktur', id: 'tedavi-akupunktur', child: true },
@@ -42,6 +42,7 @@ const ADMIN_NAV = [
     { label: 'IV terapiler', href: 'page.html?p=tedavi-iv', id: 'tedavi-iv', child: true },
     { label: 'Ozon uygulamaları', href: 'page.html?p=tedavi-ozon', id: 'tedavi-ozon', child: true },
     { label: 'Testler', href: 'page.html?p=testler', id: 'testler' },
+    { label: 'Yayınlarım', href: 'posts.html?s=yayinlar', id: 'yayinlar' },
     { label: 'Blog', href: 'posts.html?s=blog', id: 'blog' },
     { label: 'SSS', href: 'page.html?p=sss', id: 'sss' },
     { label: 'İletişim', href: 'page.html?p=contact', id: 'contact' },
@@ -59,11 +60,33 @@ function renderAdminNav() {
     const current = body === 'page'
         ? new URLSearchParams(location.search).get('p')
         : body === 'blog' ? (new URLSearchParams(location.search).get('s') ?? 'blog') : body;
-    const list = el('ul', {}, ...ADMIN_NAV.map(item => {
-        if (item.group) return el('li', { class: 'nav-group', text: item.group });
-        if (item.soon) return el('li', {}, el('span', { class: 'nav-soon', text: item.label }, el('small', { text: 'Yakında' })));
-        return el('li', {}, el('a', { href: item.href, text: item.label, ...(item.child ? { class: 'nav-child' } : {}), ...(item.id === current ? { 'aria-current': 'page' } : {}) }));
-    }));
+    const link = item => el('a', { href: item.href, text: item.label, ...(item.child ? { class: 'nav-child' } : {}), ...(item.id === current ? { 'aria-current': 'page' } : {}) });
+    const items = [];
+    for (let i = 0; i < ADMIN_NAV.length; i++) {
+        const item = ADMIN_NAV[i];
+        if (item.group) items.push(el('li', { class: 'nav-group', text: item.group }));
+        else if (item.soon) items.push(el('li', {}, el('span', { class: 'nav-soon', text: item.label }, el('small', { text: 'Yakında' }))));
+        else if (item.parent) {
+            const children = [];
+            while (ADMIN_NAV[i + 1]?.child) children.push(ADMIN_NAV[++i]);
+            const open = item.id === current || children.some(child => child.id === current);
+            const sub = el('ul', { id: `nav-sub-${item.id}`, class: 'nav-sub', ...(open ? {} : { hidden: '' }) }, ...children.map(child => el('li', {}, link(child))));
+            const toggle = el('button', {
+                type: 'button',
+                class: 'nav-toggle',
+                'aria-label': `${item.label} alt sayfaları`,
+                'aria-expanded': String(open),
+                'aria-controls': sub.id,
+                onclick: () => {
+                    const expanded = toggle.getAttribute('aria-expanded') === 'true';
+                    toggle.setAttribute('aria-expanded', String(!expanded));
+                    sub.hidden = expanded;
+                }
+            });
+            items.push(el('li', {}, el('div', { class: 'nav-parent' }, link(item), toggle), sub));
+        } else items.push(el('li', {}, link(item)));
+    }
+    const list = el('ul', {}, ...items);
     const logout = el('button', {
         type: 'button',
         class: 'btn btn-quiet',

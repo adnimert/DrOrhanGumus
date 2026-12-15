@@ -4,11 +4,12 @@
     const summary = host.dataset.summary || 'Yazının devamını okuyun';
 
     const { data, error } = await db.from('posts')
-        .select('slug, title, excerpt, body, image_url, image_alt, category')
+        .select('slug, title, excerpt, body, image_url, image_alt, category, source_url')
         .eq('status', 'published')
         .eq('section', host.dataset.section || 'blog')
         .order('published_at', { ascending: false });
     if (error || !data?.length) return;
+    document.querySelector('[data-empty]')?.remove();
 
     const make = (tag, attrs = {}, ...children) => {
         const node = document.createElement(tag);
@@ -30,7 +31,11 @@
         content.append(make('h2', { text: post.title }));
         if (post.excerpt) content.append(make('p', { text: post.excerpt }));
         const blocks = CMS.renderBlocks(post.body);
-        if (blocks.length) content.append(make('details', {}, make('summary', { text: summary }), ...blocks));
+        const source = post.source_url?.startsWith('https://')
+            ? make('p', { class: 'source-line' }, make('a', { class: 'text-link', href: post.source_url, target: '_blank', rel: 'noopener noreferrer', text: 'Kaynak ↗' }))
+            : null;
+        if (blocks.length) content.append(make('details', {}, make('summary', { text: summary }), ...blocks, ...(source ? [source] : [])));
+        else if (source) content.append(source);
         const article = make('article', { class: 'article-entry', id: post.slug });
         if (post.image_url?.startsWith('https://')) {
             article.append(make('img', { src: post.image_url, alt: post.image_alt ?? '', loading: 'lazy' }));
