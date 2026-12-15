@@ -48,6 +48,7 @@ async function loadList() {
             el('td', {}, el('a', { href: 'tel:' + dial, text: row.phone })),
             el('td', { text: row.topic }),
             el('td', { text: row.preferred_time ?? '' }),
+            el('td', { text: row.note ?? '' }),
             el('td', { text: `${formatDate(row.consent_at)} (${row.consent_version})` }),
             el('td', {}, statusSelect(row)),
             el('td', {}, el('button', { type: 'button', class: 'btn btn-danger', text: 'Sil', onclick: () => removeAppointment(row.id) }))

@@ -11,3 +11,4 @@
 /gizlilik-politikası         /privacy.html            301
 /gizlilik-politikas%C4%B1    /privacy.html            301
 /proje-degerlendirmesi.md    /404.html                404!
+/netlify/*                   /404.html                404!

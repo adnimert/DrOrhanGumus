@@ -30,6 +30,7 @@ const ADMIN_PAGES = {
     'tedavi-iv': { label: 'IV terapiler', source: '../tedavi-iv.html', preview: '../tedavi-iv.html' },
     'tedavi-ozon': { label: 'Ozon uygulamaları', source: '../tedavi-ozon.html', preview: '../tedavi-ozon.html' },
     sss: { label: 'Sık sorulan sorular', source: '../sss.html', preview: '../sss.html' },
+    privacy: { label: 'Gizlilik ve çerezler', source: '../privacy.html', preview: '../privacy.html' },
     general: {
         label: 'Genel ayarlar',
         preview: '../index.html',

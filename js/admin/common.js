@@ -45,6 +45,7 @@ const ADMIN_NAV = [
     { label: 'Blog', href: 'posts.html?s=blog', id: 'blog' },
     { label: 'SSS', href: 'page.html?p=sss', id: 'sss' },
     { label: 'İletişim', href: 'page.html?p=contact', id: 'contact' },
+    { label: 'Gizlilik ve çerezler', href: 'page.html?p=privacy', id: 'privacy' },
     { label: 'Genel ayarlar', href: 'page.html?p=general', id: 'general' },
     { group: 'Yönetim' },
     { label: 'Randevu talepleri', href: 'appointments.html', id: 'appointments' },
