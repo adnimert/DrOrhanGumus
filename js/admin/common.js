@@ -35,6 +35,7 @@ function renderAdminNav() {
     const links = [
         ['index.html', 'Özet', 'index'],
         ['posts.html', 'Yazılar', 'posts'],
+        ['images.html', 'Görseller', 'images'],
         ['appointments.html', 'Randevu talepleri', 'appointments']
     ];
     const list = el('ul', {}, ...links.map(([href, label, id]) =>

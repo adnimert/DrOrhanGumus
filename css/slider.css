@@ -1,0 +1,19 @@
+/* Ana sayfa hero: fotoğraf alanı sağ tarafta, soldaki metin alanına doğru yumuşakça solar. */
+.home-hero .hero-inner,.home-hero .hero-note{position:relative;z-index:2}
+.home-hero .hero-note{position:absolute}
+.home-hero.has-slides{background:#20322b}
+.hero-slides{position:absolute;top:0;right:0;bottom:0;left:38%;overflow:hidden;opacity:0;transition:opacity .6s ease;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%);mask-image:linear-gradient(90deg,transparent,#000 24%)}
+.has-slides .hero-slides{opacity:1}
+.hero-slides .slide{position:absolute;inset:0}
+.hero-slides .slide img{display:block;width:100%;height:100%;object-fit:cover}
+.hero-controls{position:absolute;left:32px;bottom:22px;z-index:3;display:flex;align-items:center;gap:10px}
+.hero-dots{display:flex;gap:8px}
+.hero-dot{width:10px;height:10px;padding:0;border:1px solid rgba(255,255,255,.8);border-radius:50%;background:transparent;cursor:pointer}
+.hero-dot[aria-current=true]{background:#fff}
+.hero-pause{font:inherit;font-size:12px;color:#fff;background:rgba(32,50,43,.6);border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:3px 12px;cursor:pointer}
+.hero-dot:focus-visible,.hero-pause:focus-visible{outline:2px solid #E8D5BF;outline-offset:2px}
+@media(max-width:600px){
+    .hero-slides{left:0;-webkit-mask-image:none;mask-image:none}
+    .hero-slides::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(32,50,43,.82),rgba(32,50,43,.35));pointer-events:none}
+    .hero-controls{left:20px}
+}
