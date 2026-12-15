@@ -4,6 +4,7 @@ const SLOTS = {
 const BUCKET = 'site-images';
 const MAX_EDGE = 2400;
 const DEFAULT_ALT = 'Dr. Orhan Gümüş';
+const PORTRAIT_FOCUS_Y = 10;
 
 const slotSelect = document.querySelector('[data-slot]');
 const fileInput = document.querySelector('[data-files]');
@@ -30,11 +31,12 @@ async function resizeImage(file) {
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
     canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const portrait = bitmap.height > bitmap.width;
     bitmap.close();
     const toBlob = (type, quality) => new Promise(resolve => canvas.toBlob(resolve, type, quality));
     let blob = await toBlob('image/webp', 0.85);
     if (blob?.type !== 'image/webp') blob = await toBlob('image/jpeg', 0.88);
-    return blob;
+    return { blob, portrait };
 }
 
 async function load() {
@@ -134,14 +136,15 @@ async function upload(files) {
     for (const file of sorted) {
         setMessage(`Yükleniyor: ${done + 1} / ${sorted.length}`);
         try {
-            const blob = await resizeImage(file);
+            const { blob, portrait } = await resizeImage(file);
             const extension = blob.type === 'image/webp' ? 'webp' : 'jpg';
             const path = `${slotSelect.value}/${Date.now()}-${crypto.randomUUID()}.${extension}`;
             const { error: uploadError } = await db.storage.from(BUCKET).upload(path, blob, { contentType: blob.type });
             if (uploadError) throw uploadError;
             const url = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
             const { error: insertError } = await db.from('site_images').insert({
-                slot: slotSelect.value, image_url: url, alt: DEFAULT_ALT, sort_order: order++
+                slot: slotSelect.value, image_url: url, alt: DEFAULT_ALT, sort_order: order++,
+                focus_y: portrait ? PORTRAIT_FOCUS_Y : 40
             });
             if (insertError) {
                 await db.storage.from(BUCKET).remove([path]);
