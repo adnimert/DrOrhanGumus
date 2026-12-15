@@ -84,3 +84,22 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,s
 
 @media(max-width:850px){.mobile-nav nav{left:20px;right:20px;margin-top:10px;padding:8px 22px 14px;border-radius:20px;box-shadow:0 16px 36px rgba(46,71,62,.18)}.mobile-nav a{padding:13px 0}.mobile-nav li:last-child a{border-bottom:0}}
 @media(min-width:851px) and (max-width:1100px){.header-cta{display:none}.desktop-nav ul{gap:12px}}
+
+.quick-actions{padding:28px 0 0}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.quick-card{display:flex;flex-direction:column;gap:2px;padding:20px 24px;background:var(--card);border:1px solid var(--line);border-radius:18px;color:var(--ink);text-decoration:none;min-height:84px;justify-content:center;transition:border-color .15s,transform .15s,box-shadow .15s}
+.quick-card strong{font-size:17px}
+.quick-card span{color:var(--muted);font-size:15px}
+.quick-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 8px 22px rgba(46,71,62,.1)}
+.quick-card-primary{background:var(--gold);border-color:var(--gold)}
+.quick-card-primary strong,.quick-card-primary span{color:#fff}
+.contact-layout{grid-template-columns:1.5fr 1fr;gap:56px;align-items:start}
+.contact-details{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:0;background:transparent}
+.contact-details>div{padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:16px;min-width:0;overflow-wrap:anywhere}
+.contact-details>div:nth-child(3){grid-column:1/-1}
+.contact-photo{border-radius:20px;height:520px}
+.appointment-form{padding:32px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(46,71,62,.08)}
+.form-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.form-section .treatment-content{max-width:900px}
+@media(max-width:850px){.contact-layout{grid-template-columns:1fr;gap:35px}.contact-photo{height:300px}}
+@media(max-width:700px){.quick-grid,.form-pair{grid-template-columns:1fr}.contact-details{grid-template-columns:1fr}.appointment-form{padding:22px 18px}}
