@@ -1,6 +1,26 @@
 (async () => {
     const CACHE_KEY = 'site-content-v1';
 
+    // Tek görsel alanları: panelde ilk etkin fotoğraf, sayfadaki yedek görselin yerine geçer.
+    async function applyImages() {
+        const targets = [...document.querySelectorAll('img[data-cms-image]')];
+        if (!targets.length) return;
+        const { data, error } = await db.from('site_images')
+            .select('slot, image_url, alt, focus_y')
+            .in('slot', [...new Set(targets.map(img => img.dataset.cmsImage))])
+            .eq('active', true)
+            .order('sort_order', { ascending: true });
+        if (error || !data) return;
+        for (const img of targets) {
+            const item = data.find(row => row.slot === img.dataset.cmsImage);
+            if (!item) continue;
+            img.src = item.image_url;
+            img.alt = item.alt;
+            img.style.objectPosition = `50% ${item.focus_y}%`;
+        }
+    }
+    applyImages();
+
     const bindings = [];
     for (const el of document.querySelectorAll('[data-cms],[data-cms-href]')) {
         bindings.push({

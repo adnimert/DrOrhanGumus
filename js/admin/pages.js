@@ -5,10 +5,31 @@ const ADMIN_PAGES = {
         label: 'Ana sayfa',
         source: '../index.html',
         preview: '../index.html',
-        slots: [{ key: 'home.hero', title: 'Hero fotoğrafları', description: 'Bir fotoğraf varsa sabit görünür. İki veya daha fazla fotoğraf varsa 30 saniyede bir sağdan sola kayarak değişir. Sıra, listedeki sıradır.' }]
+        slots: [
+            { key: 'home.hero', title: 'Hero fotoğrafları', description: 'Bir fotoğraf varsa sabit görünür. İki veya daha fazla fotoğraf varsa 30 saniyede bir sağdan sola kayarak değişir. Sıra, listedeki sıradır.' },
+            { key: 'home.about', title: 'Hekimi tanıyın fotoğrafı', single: true, description: 'Yalnızca listedeki ilk etkin fotoğraf gösterilir; yoksa sayfadaki varsayılan fotoğraf görünür.' }
+        ]
     },
-    about: { label: 'Hakkımda', source: '../about.html', preview: '../about.html' },
-    contact: { label: 'İletişim', source: '../contact.html', preview: '../contact.html' },
+    about: {
+        label: 'Hakkımda',
+        source: '../about.html',
+        preview: '../about.html',
+        slots: [{ key: 'about.portrait', title: 'Portre fotoğrafı', single: true, description: 'Yalnızca listedeki ilk etkin fotoğraf gösterilir; yoksa sayfadaki varsayılan fotoğraf görünür.' }]
+    },
+    contact: {
+        label: 'İletişim',
+        source: '../contact.html',
+        preview: '../contact.html',
+        slots: [{ key: 'contact.photo', title: 'Sayfa fotoğrafı', single: true, description: 'Yalnızca listedeki ilk etkin fotoğraf gösterilir; yoksa sayfadaki varsayılan fotoğraf görünür.' }]
+    },
+    services: { label: 'Tedaviler', source: '../services.html', preview: '../services.html' },
+    'tedavi-hacamat': { label: 'Hacamat', source: '../tedavi-hacamat.html', preview: '../tedavi-hacamat.html' },
+    'tedavi-suluk': { label: 'Sülük tedavisi', source: '../tedavi-suluk.html', preview: '../tedavi-suluk.html' },
+    'tedavi-akupunktur': { label: 'Akupunktur', source: '../tedavi-akupunktur.html', preview: '../tedavi-akupunktur.html' },
+    'tedavi-prp': { label: 'PRP', source: '../tedavi-prp.html', preview: '../tedavi-prp.html' },
+    'tedavi-iv': { label: 'IV terapiler', source: '../tedavi-iv.html', preview: '../tedavi-iv.html' },
+    'tedavi-ozon': { label: 'Ozon uygulamaları', source: '../tedavi-ozon.html', preview: '../tedavi-ozon.html' },
+    sss: { label: 'Sık sorulan sorular', source: '../sss.html', preview: '../sss.html' },
     general: {
         label: 'Genel ayarlar',
         preview: '../index.html',

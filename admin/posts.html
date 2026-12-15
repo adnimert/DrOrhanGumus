@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="../css/admin.css">
     <script src="../js/vendor/supabase.js" defer></script>
     <script src="../js/supabase-client.js" defer></script>
+    <script src="../js/cms-core.js" defer></script>
     <script src="../js/admin/common.js" defer></script>
     <script src="../js/admin/posts.js" defer></script>
 </head>
@@ -16,7 +17,7 @@
     <header class="admin-header"><nav data-admin-nav aria-label="Yönetim menüsü"></nav></header>
     <main class="admin-main">
         <section class="card" data-list-section>
-            <div class="toolbar"><h1>Yazılar</h1><button class="btn" type="button" data-new>Yeni yazı</button></div>
+            <div class="toolbar"><h1 data-section-title>Yazılar</h1><div class="actions"><button class="btn btn-quiet" type="button" data-import>Sayfadaki mevcut yazıları içe aktar</button><button class="btn" type="button" data-new>Yeni yazı</button></div></div>
             <div class="table-wrap">
                 <table>
                     <thead><tr><th>Başlık</th><th>Durum</th><th>Güncelleme</th><th></th></tr></thead>
@@ -40,13 +41,14 @@
                 <div class="row">
                     <label for="body">İçerik</label>
                     <textarea id="body" name="body"></textarea>
-                    <p class="hint">Düz metin. Paragrafları boş satırla ayırın.</p>
+                    <p class="hint">Boş bir satır bırakarak yeni paragraf başlatın. Madde listesi için her satırı "- " ile başlatın. Bağlantı için [yazı](https://adres) biçimini kullanın.</p>
                 </div>
                 <div class="row">
                     <label for="image">Görsel</label>
                     <input id="image" type="file" accept="image/jpeg,image/png,image/webp">
                     <p class="hint">JPEG, PNG veya WebP, en fazla 5 MB.</p>
                     <input id="image_url" name="image_url" type="url" placeholder="https://..." aria-label="Görsel adresi">
+                    <input id="image_alt" name="image_alt" type="text" maxlength="200" placeholder="Görsel açıklaması (alt metin)" aria-label="Görsel açıklaması">
                     <img class="preview" data-preview alt="" hidden>
                 </div>
                 <div class="row">

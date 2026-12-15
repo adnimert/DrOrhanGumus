@@ -11,6 +11,7 @@ a{color:var(--accent)}
 .admin-header a[aria-current=page]{color:var(--ink);font-weight:700;background:var(--bg)}
 .nav-group{margin-top:12px;padding:0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .nav-soon{opacity:.6;cursor:default}
+.admin-header a.nav-child{padding-left:26px;font-size:14px}
 .nav-soon small{margin-left:6px;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:0 6px}
 .admin-main{max-width:1120px;margin:0 0 0 240px;padding:32px 32px 64px}
 @media(max-width:800px){.admin-header{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line)}.admin-main{margin:0 auto;padding:24px 16px 48px}}

@@ -76,7 +76,7 @@ function textControl(field, getValue, setValue) {
     return el('div', { class: 'row' },
         el('label', { for: id, text: field.label }),
         input,
-        ...(field.kind === 'paragraphs' ? [el('p', { class: 'hint', text: 'Boş bir satır bırakarak yeni paragraf başlatın.' })] : []),
+        ...(field.kind === 'paragraphs' ? [el('p', { class: 'hint', text: 'Boş bir satır bırakarak yeni paragraf başlatın. Madde listesi için her satırı "- " ile başlatın. Bağlantı: [yazı](https://adres)' })] : []),
         ...(field.kind === 'lines' ? [el('p', { class: 'hint', text: 'Her satır sitede ayrı bir satır olarak görünür.' })] : []),
         ...(field.kind === 'url' ? [el('p', { class: 'hint', text: 'https://…, mailto:…, tel:… veya sitedeki bir sayfa (örn. contact.html).' })] : []));
 }
@@ -209,7 +209,7 @@ requireAdmin().then(async session => {
         for (const slot of pageDef.slots ?? []) {
             const body = el('div');
             sectionsEl.append(el('section', { class: 'card' }, el('h2', { text: slot.title }), body));
-            await mountImageManager(body, slot.key, slot.description);
+            await mountImageManager(body, slot.key, slot.description, { zoom: !slot.single });
         }
         sections.forEach(section => sectionsEl.append(sectionCard(section)));
         if (!sections.length && !(pageDef.slots ?? []).length) {

@@ -31,7 +31,8 @@ function imageStoragePath(url) {
 }
 
 // host içine, verilen görsel alanı (slot) için yükleme ve sıralama arayüzünü kurar.
-function mountImageManager(host, slot, description) {
+function mountImageManager(host, slot, description, options = {}) {
+    const showZoom = options.zoom !== false;
     let rows = [];
 
     const message = el('p', { class: 'message', role: 'status' });
@@ -90,6 +91,7 @@ function mountImageManager(host, slot, description) {
         const y = range('Dikey konum', 'focus_y', '0', '100', '1');
         const zoomInput = zoom.input;
         const yInput = y.input;
+        if (!showZoom) zoomInput.value = '100';
 
         const alt = el('input', { type: 'text', maxlength: '200', value: row.alt, 'aria-label': 'Alt metin' });
         const active = el('input', { type: 'checkbox', id: `active-${row.id}` });
@@ -109,7 +111,7 @@ function mountImageManager(host, slot, description) {
             el('div', {}, el('div', { class: 'img-preview' }, img), el('p', { class: 'hint', text: `${index + 1}. sıra` })),
             el('div', {},
                 el('div', { class: 'row' }, el('label', { text: 'Alt metin (görme engelliler için açıklama)' }), alt),
-                zoom.field,
+                ...(showZoom ? [zoom.field] : []),
                 y.field,
                 el('div', { class: 'row' }, active, el('label', { for: `active-${row.id}`, class: 'inline', text: ' Sitede göster' })),
                 el('div', { class: 'actions' },

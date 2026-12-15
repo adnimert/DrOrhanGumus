@@ -1,6 +1,12 @@
 const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
+const SECTIONS = {
+    blog: { label: 'Blog', source: '../blog.html' },
+    oneriler: { label: 'Öneriler', source: '../oneriler.html' }
+};
+const section = SECTIONS[new URLSearchParams(location.search).get('s')] ? new URLSearchParams(location.search).get('s') : 'blog';
+
 const listBody = document.querySelector('[data-list]');
 const listMessage = document.querySelector('[data-list-message]');
 const editor = document.querySelector('[data-editor]');
@@ -46,6 +52,7 @@ function formatDate(value) {
 async function loadList() {
     const { data, error } = await db.from('posts')
         .select('id, title, status, updated_at')
+        .eq('section', section)
         .order('updated_at', { ascending: false });
     listBody.replaceChildren();
     if (error) {
@@ -82,7 +89,7 @@ async function openEditor(id) {
         if (error) {
             setMessage(message, 'Yazı yüklenemedi: ' + error.message, 'error');
         } else {
-            for (const name of ['title', 'slug', 'category', 'excerpt', 'body', 'image_url', 'status']) {
+            for (const name of ['title', 'slug', 'category', 'excerpt', 'body', 'image_url', 'image_alt', 'status']) {
                 form.elements[name].value = data[name] ?? '';
             }
             updatePreview();
@@ -121,6 +128,8 @@ async function savePost(event) {
         excerpt: form.excerpt.value.trim() || null,
         body: form.body.value,
         image_url: form.image_url.value.trim() || null,
+        image_alt: form.image_alt.value.trim() || null,
+        section,
         status
     };
     if (status === 'published') {
@@ -152,8 +161,50 @@ async function deletePost() {
     await loadList();
 }
 
+// Sayfadaki sabit yazıları (article.article-entry) panele taşır; taşınanların sabit kopyası sitede gizlenir.
+async function importStaticPosts() {
+    const response = await fetch(SECTIONS[section].source, { cache: 'no-store' });
+    if (!response.ok) return setMessage(listMessage, 'Sayfa okunamadı.', 'error');
+    const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const { data: existing, error: readError } = await db.from('posts').select('slug');
+    if (readError) return setMessage(listMessage, 'Mevcut yazılar okunamadı: ' + readError.message, 'error');
+    const known = new Set(existing.map(row => row.slug));
+
+    const rows = [...doc.querySelectorAll('article.article-entry[id]')]
+        .filter(article => !known.has(article.id) && !article.closest('[data-dynamic-posts]'))
+        .map((article, index) => {
+            const box = article.querySelector(':scope > div');
+            const image = article.querySelector(':scope > img');
+            const details = box?.querySelector(':scope > details')?.cloneNode(true);
+            details?.querySelector('summary')?.remove();
+            const intro = box?.querySelector(':scope > p:not(.eyebrow)');
+            return {
+                slug: article.id,
+                title: box?.querySelector('h2')?.textContent.trim() ?? article.id,
+                excerpt: intro?.textContent.trim().slice(0, 500) || null,
+                body: details ? CMS.getParagraphs(details) : '',
+                category: box?.querySelector('.eyebrow')?.textContent.trim().slice(0, 60) || null,
+                image_url: image?.getAttribute('src')?.startsWith('https://') ? image.getAttribute('src') : null,
+                image_alt: image?.getAttribute('alt')?.slice(0, 200) || null,
+                section,
+                status: 'published',
+                published_at: new Date(Date.now() - index * 1000).toISOString()
+            };
+        });
+
+    if (!rows.length) return setMessage(listMessage, 'Aktarılacak yeni yazı yok; sayfadaki yazılar zaten panelde.');
+    if (!confirm(`Sayfadaki ${rows.length} yazı panele aktarılsın mı? Akıptan sonra bu yazılar buradan düzenlenir ve sayfadaki sabit kopyaları gizlenir.`)) return;
+    const { error } = await db.from('posts').insert(rows);
+    if (error) return setMessage(listMessage, 'Aktarılamadı: ' + error.message, 'error');
+    setMessage(listMessage, `${rows.length} yazı aktarıldı.`, 'ok');
+    await loadList();
+}
+
 requireAdmin().then(session => {
     if (!session) return;
+    document.querySelector('[data-section-title]').textContent = SECTIONS[section].label;
+    document.title = `${SECTIONS[section].label} | Yönetim paneli`;
+    document.querySelector('[data-import]').addEventListener('click', importStaticPosts);
     document.querySelector('[data-new]').addEventListener('click', () => openEditor(null));
     document.querySelector('[data-cancel]').addEventListener('click', closeEditor);
     deleteButton.addEventListener('click', deletePost);

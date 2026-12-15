@@ -33,11 +33,17 @@ const ADMIN_NAV = [
     { group: 'Sayfalar' },
     { label: 'Ana sayfa', href: 'page.html?p=home', id: 'home' },
     { label: 'Hakkımda', href: 'page.html?p=about', id: 'about' },
-    { label: 'Öneriler', id: 'oneriler', soon: true },
-    { label: 'Tedaviler', id: 'tedaviler', soon: true },
+    { label: 'Öneriler', href: 'posts.html?s=oneriler', id: 'oneriler' },
+    { label: 'Tedaviler', href: 'page.html?p=services', id: 'services' },
+    { label: 'Hacamat', href: 'page.html?p=tedavi-hacamat', id: 'tedavi-hacamat', child: true },
+    { label: 'Sülük tedavisi', href: 'page.html?p=tedavi-suluk', id: 'tedavi-suluk', child: true },
+    { label: 'Akupunktur', href: 'page.html?p=tedavi-akupunktur', id: 'tedavi-akupunktur', child: true },
+    { label: 'PRP', href: 'page.html?p=tedavi-prp', id: 'tedavi-prp', child: true },
+    { label: 'IV terapiler', href: 'page.html?p=tedavi-iv', id: 'tedavi-iv', child: true },
+    { label: 'Ozon uygulamaları', href: 'page.html?p=tedavi-ozon', id: 'tedavi-ozon', child: true },
     { label: 'Testler', id: 'testler', soon: true },
-    { label: 'Blog', href: 'posts.html', id: 'blog' },
-    { label: 'SSS', id: 'sss', soon: true },
+    { label: 'Blog', href: 'posts.html?s=blog', id: 'blog' },
+    { label: 'SSS', href: 'page.html?p=sss', id: 'sss' },
     { label: 'İletişim', href: 'page.html?p=contact', id: 'contact' },
     { label: 'Genel ayarlar', href: 'page.html?p=general', id: 'general' },
     { group: 'Yönetim' },
@@ -49,11 +55,13 @@ function renderAdminNav() {
     const host = document.querySelector('[data-admin-nav]');
     if (!host) return;
     const body = document.body.dataset.page;
-    const current = body === 'page' ? new URLSearchParams(location.search).get('p') : body;
+    const current = body === 'page'
+        ? new URLSearchParams(location.search).get('p')
+        : body === 'blog' ? (new URLSearchParams(location.search).get('s') ?? 'blog') : body;
     const list = el('ul', {}, ...ADMIN_NAV.map(item => {
         if (item.group) return el('li', { class: 'nav-group', text: item.group });
         if (item.soon) return el('li', {}, el('span', { class: 'nav-soon', text: item.label }, el('small', { text: 'Yakında' })));
-        return el('li', {}, el('a', { href: item.href, text: item.label, ...(item.id === current ? { 'aria-current': 'page' } : {}) }));
+        return el('li', {}, el('a', { href: item.href, text: item.label, ...(item.child ? { class: 'nav-child' } : {}), ...(item.id === current ? { 'aria-current': 'page' } : {}) }));
     }));
     const logout = el('button', {
         type: 'button',
