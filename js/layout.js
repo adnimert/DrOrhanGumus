@@ -1,3 +1,20 @@
+// Admin'in kaydettigi theme.* renkleri; gecersiz veya bos deger CSS varsayilanini korur.
+window.applySiteTheme = (saved, root = document.documentElement) => {
+    const map = window.__themePreview ?? saved;
+    (root.__themeProps || []).forEach(name => root.style.removeProperty(name));
+    root.__themeProps = [];
+    for (const [key, value] of Object.entries(map || {})) {
+        if (!/^theme\.[a-z-]+$/.test(key) || !/^#[0-9a-fA-F]{6}$/.test(value)) continue;
+        const name = '--' + key.slice(6);
+        const rgb = [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16)).join(',');
+        root.style.setProperty(name, value);
+        root.style.setProperty(name + '-rgb', rgb);
+        root.__themeProps.push(name, name + '-rgb');
+    }
+};
+try {
+    window.applySiteTheme(JSON.parse(localStorage.getItem('site-content-v1') ?? 'null'));
+} catch { /* gecersiz onbellek yok sayilir */ }
 const pages = [
     ['index.html', 'Ana Sayfa'],
     ['about.html', 'Hakkımda'],

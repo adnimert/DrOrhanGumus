@@ -101,6 +101,7 @@
             }
         }
         window.cmsContent = map;
+        window.applySiteTheme?.(map);
         document.dispatchEvent(new CustomEvent('cms:ready', { detail: map }));
     }
 

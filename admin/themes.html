@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Temalar | Yönetim paneli</title>
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/vendor/supabase.js" defer></script>
+    <script src="../js/supabase-client.js" defer></script>
+    <script src="../js/admin/common.js" defer></script>
+    <script src="../js/admin/themes.js" defer></script>
+</head>
+<body data-page="themes">
+    <header class="admin-header"><nav data-admin-nav aria-label="Yönetim menüsü"></nav></header>
+    <main class="admin-main">
+        <section class="card">
+            <h1>Temalar</h1>
+            <p class="hint">Sitedeki renkleri buradan değiştirebilirsiniz. Boş bırakılan veya "Varsayılan" görünen renkler sitenin mevcut temasını kullanır. Değişiklikler sağdaki önizlemede anında görünür; "Kaydet" ile yayına geçer.</p>
+            <div class="theme-actions">
+                <button type="button" class="btn" data-save>Kaydet</button>
+                <button type="button" class="btn btn-quiet" data-discard>Değişiklikleri geri al</button>
+                <button type="button" class="btn btn-danger" data-reset-all>Varsayılana dön</button>
+            </div>
+            <p class="message" data-message role="status"></p>
+        </section>
+        <div class="theme-layout">
+            <div>
+                <section class="card">
+                    <h2>Hazır temalar</h2>
+                    <p class="hint">Bir tema seçince renkler önizlemeye yüklenir; kaydetmeden yayına geçmez. Sonra tek tek değiştirebilirsiniz.</p>
+                    <div class="preset-list" data-presets></div>
+                </section>
+                <section class="card">
+                    <h2>Renkler</h2>
+                    <div data-fields></div>
+                    <div class="contrast" data-contrast aria-live="polite"></div>
+                </section>
+            </div>
+            <aside class="card theme-preview">
+                <div class="preview-bar">
+                    <select data-preview-page aria-label="Önizleme sayfası">
+                        <option value="../index.html">Ana sayfa</option>
+                        <option value="../services.html">Tedaviler</option>
+                        <option value="../tedavi-prp.html">Tedavi detayı</option>
+                        <option value="../blog.html">Blog</option>
+                        <option value="../contact.html">İletişim</option>
+                    </select>
+                    <div class="preview-modes">
+                        <button type="button" class="btn btn-quiet" data-mode="desktop" aria-pressed="true">Masaüstü</button>
+                        <button type="button" class="btn btn-quiet" data-mode="mobile" aria-pressed="false">Mobil</button>
+                    </div>
+                </div>
+                <div class="preview-frame" data-frame-wrap><iframe title="Site önizlemesi" data-frame src="../index.html"></iframe></div>
+            </aside>
+        </div>
+    </main>
+</body>
+</html>
