@@ -49,7 +49,33 @@ document.querySelector('[data-site-footer]').innerHTML = `
         <div><h2>Keşfedin</h2><ul><li><a href="about.html">Hakkımda</a></li><li><a href="oneriler.html">Öneriler</a></li><li><a href="services.html">Tedaviler</a></li><li><a href="yayinlarim.html">Yayınlarım</a></li><li><a href="blog.html">Blog</a></li></ul></div>
         <div><h2>Bilgi</h2><ul><li><a href="sss.html">Sık sorulan sorular</a></li><li><a href="hazirlik-listesi.html">Görüşme hazırlığı</a></li><li><a href="privacy.html">Gizlilik ve çerezler</a></li><li><a href="contact.html">İletişim</a></li></ul></div>
         <div><h2>İletişim</h2><p><a href="tel:+905441878780" data-cms="site.phone" data-cms-href="site.phone" data-cms-href-format="tel">+90 (544) 187 87 80</a><br><a href="mailto:tabip.orhangumus@gmail.com" data-cms="site.email" data-cms-href="site.email" data-cms-href-format="mailto">tabip.orhangumus@gmail.com</a></p><a class="footer-link" href="contact.html">İletişim sayfası ↗</a></div>
-    </div><div class="container footer-bottom">© ${new Date().getFullYear()} Dr. Orhan Gümüş <span data-cms="site.footer.bottom">Sağlıkla kalın.</span></div></footer>`;
+    </div><div class="container footer-bottom"><span>© ${new Date().getFullYear()} Dr. Orhan Gümüş</span> <span data-cms="site.footer.bottom">Sağlıkla kalın.</span></div></footer>`;
+
+(() => {
+    const bar = document.querySelector('.footer-bottom');
+    if (!bar || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    bar.classList.add('reveal-pending');
+    new IntersectionObserver((entries, io) => {
+        if (entries.some(e => e.isIntersecting)) { bar.classList.add('in'); io.disconnect(); }
+    }, { threshold: 0.6 }).observe(bar);
+})();
+
+(() => {
+    const header = document.querySelector('.site-header');
+    if (!header) return;
+    const hotspot = document.createElement('div');
+    hotspot.className = 'header-hotspot';
+    document.body.appendChild(hotspot);
+    let hover = false;
+    const update = () => header.classList.toggle('is-away', scrollY > 140 && !hover && !header.contains(document.activeElement));
+    hotspot.addEventListener('mouseenter', () => { hover = true; update(); });
+    header.addEventListener('mouseenter', () => { hover = true; update(); });
+    header.addEventListener('mouseleave', () => { hover = false; update(); });
+    header.addEventListener('focusout', () => setTimeout(update));
+    hotspot.addEventListener('mouseleave', () => { if (!header.matches(':hover')) { hover = false; update(); } });
+    addEventListener('scroll', update, { passive: true });
+    update();
+})();
 
 document.body.insertAdjacentHTML('beforeend', `<a class="whatsapp-float" href="${whatsappUrl}" data-cms-href="site.whatsapp" data-cms-href-format="wa" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ile yazın (yeni sekmede açılır)">WhatsApp</a>`);
 
