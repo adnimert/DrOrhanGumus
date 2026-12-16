@@ -9,7 +9,7 @@ const turnstileHost = form.querySelector('[data-turnstile]');
 const CONSENT_VERSION = 'v1';
 // Cloudflare Turnstile etkinleştirildiğinde site anahtarı buraya yazılır (boşsa kapalı).
 const TURNSTILE_SITE_KEY = '0x4AAAAAAGxdiVAYGtGz-S7W';
-const ENDPOINT = '/.netlify/functions/appointment';
+const ENDPOINT = '/api/appointment';
 
 const defaultWhatsappNumber = '905441878780';
 const currentWhatsappNumber = () => String(window.cmsContent?.['site.whatsapp'] ?? defaultWhatsappNumber).replace(/\D/g, '');
