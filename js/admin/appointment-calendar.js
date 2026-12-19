@@ -146,30 +146,39 @@ function timeGrid(days) {
         el('div', { class: 'calendar-day-head', text: 'Saat' }),
         ...days.map(dayHead));
     const grid = el('div', { class: 'calendar-time-grid' + (days.length === 1 ? ' day' : '') });
+    const slotHeights = [];
     for (let hour = 8; hour < 20; hour++) {
         for (const minute of [0, 30]) {
             grid.append(el('div', {
                 class: 'calendar-time-label',
                 text: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
             }));
+            let slotHeight = 28;
             days.forEach(day => {
                 const slot = new Date(day);
                 slot.setHours(hour, minute, 0, 0);
-                const cell = el('div', {
-                    class: 'calendar-time-cell' + (sameDay(day, new Date()) ? ' today' : ''),
-                    ondblclick: () => openCreateAt(slot, true)
-                });
-                appointments
+                const slotAppointments = appointments
                     .filter(row => {
                         const date = containingSlot(appointmentDate(row));
                         return sameDay(date, day) && date.getHours() === hour && date.getMinutes() === minute;
                     })
-                    .sort((first, second) => appointmentDate(first) - appointmentDate(second))
-                    .forEach(row => cell.append(eventNode(row)));
+                    .sort((first, second) => appointmentDate(first) - appointmentDate(second));
+                const cell = el('div', {
+                    class: 'calendar-time-cell' + (sameDay(day, new Date()) ? ' today' : '') + (slotAppointments.length ? '' : ' free'),
+                    ondblclick: () => openCreateAt(slot, true)
+                });
+                if (slotAppointments.length) {
+                    slotAppointments.forEach(row => cell.append(eventNode(row)));
+                    slotHeight = Math.max(slotHeight, slotAppointments.length === 1 ? 86 : 156);
+                } else {
+                    cell.append(el('span', { class: 'calendar-free-label', text: 'free' }));
+                }
                 grid.append(cell);
             });
+            slotHeights.push(slotHeight);
         }
     }
+    grid.style.gridTemplateRows = slotHeights.map(height => `${height}px`).join(' ');
     return [head, grid];
 }
 
