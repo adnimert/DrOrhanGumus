@@ -13,6 +13,9 @@ const currentWhatsappNumber = () => String(window.cmsContent?.['site.whatsapp'] 
 
 const ERRORS = {
     rate: 'Kısa süre önce bir talep gönderdiniz. Lütfen biraz bekleyin veya WhatsApp ile yazın.',
+    config: 'Randevu sistemi şu anda yapılandırılamıyor. Lütfen WhatsApp ile yazın.',
+    origin: 'Randevu formu yalnızca sitenin canlı adresinden gönderilebilir.',
+    store: 'Randevu talebi sunucuya ulaştı ancak kaydedilemedi. Lütfen tekrar deneyin veya WhatsApp ile yazın.',
     default: 'Talebiniz gönderilemedi. Lütfen daha sonra tekrar deneyin veya WhatsApp ile yazın.'
 };
 
@@ -60,7 +63,8 @@ form.addEventListener('submit', async event => {
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.ok) {
-            return showError(ERRORS[result.error] ?? ERRORS.default);
+            console.error('Appointment request failed', { status: response.status, error: result.error });
+            return showError(ERRORS[result.error] ?? (response.status ? `${ERRORS.default} (Kod: ${response.status})` : ERRORS.default));
         }
         form.reset();
         successBox.hidden = false;
