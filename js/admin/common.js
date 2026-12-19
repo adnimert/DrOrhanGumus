@@ -30,6 +30,10 @@ async function requireAdmin() {
 
 const ADMIN_NAV = [
     { label: 'Özet', href: 'index.html', id: 'index' },
+    { group: 'Yönetim' },
+    { label: 'Randevular', href: 'appointments.html', id: 'appointments' },
+    { label: 'Randevu takvimi', href: 'appointment-calendar.html', id: 'appointment-calendar' },
+    { label: 'Değişiklik geçmişi', href: 'history.html', id: 'history' },
     { group: 'Sayfalar' },
     { label: 'Tüm sayfalar', href: 'pages.html', id: 'pages' },
     { label: 'Ana sayfa', href: 'page.html?p=home', id: 'home' },
@@ -52,10 +56,7 @@ const ADMIN_NAV = [
     { label: 'İletişim', href: 'page.html?p=contact', id: 'contact' },
     { label: 'Gizlilik ve çerezler', href: 'page.html?p=privacy', id: 'privacy' },
     { label: 'Genel ayarlar', href: 'page.html?p=general', id: 'general' },
-    { label: 'Temalar', href: 'themes.html', id: 'themes' },
-    { group: 'Yönetim' },
-    { label: 'Randevu talepleri', href: 'appointments.html', id: 'appointments' },
-    { label: 'Değişiklik geçmişi', href: 'history.html', id: 'history' }
+    { label: 'Temalar', href: 'themes.html', id: 'themes' }
 ];
 
 function renderAdminNav() {

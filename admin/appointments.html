@@ -5,38 +5,119 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
-    <title>Randevu talepleri | Yönetim paneli</title>
-    <link rel="stylesheet" href="../css/admin.css">
+    <title>Randevular | Yönetim paneli</title>
+    <link rel="stylesheet" href="../css/admin.css?v=appointments-v3">
     <script src="../js/vendor/supabase.js" defer></script>
     <script src="../js/supabase-client.js" defer></script>
-    <script src="../js/admin/common.js" defer></script>
-    <script src="../js/admin/appointments.js" defer></script>
+    <script src="../js/admin/common.js?v=calendar-nav-v2" defer></script>
+    <script src="../js/admin/appointments.js?v=appointments-v4" defer></script>
 </head>
 <body data-page="appointments">
     <header class="admin-header"><nav data-admin-nav aria-label="Yönetim menüsü"></nav></header>
     <main class="admin-main">
         <section class="card">
             <div class="toolbar">
-                <h1>Randevu talepleri</h1>
                 <div>
-                    <label for="filter" class="hint">Duruma göre süz</label>
+                    <h1>Randevular</h1>
+                    <p class="hint">Bu sayfa yalnızca giriş yapmış admin kullanıcılarına açıktır.</p>
+                </div>
+                <button type="button" class="btn" data-create-appointment>Randevu oluştur</button>
+                <div class="appointment-filters">
+                    <label for="search">İsim veya telefon</label>
+                    <input id="search" type="search" data-search placeholder="Ara…">
+                    <label for="filter">Talep durumu</label>
                     <select id="filter" data-filter>
                         <option value="">Tümü</option>
                         <option value="new">Yeni</option>
                         <option value="contacted">Arandı</option>
-                        <option value="done">Tamamlandı</option>
                         <option value="cancelled">İptal</option>
                     </select>
                 </div>
             </div>
-            <div class="table-wrap">
-                <table>
-                    <thead><tr><th>Tarih</th><th>Ad soyad</th><th>Telefon</th><th>Konu</th><th>Tercih</th><th>Not</th><th>Rıza</th><th>Durum</th><th></th></tr></thead>
-                    <tbody data-list></tbody>
-                </table>
+            <section class="appointment-group" aria-labelledby="requests-title">
+                <div class="toolbar"><h2 id="requests-title">Randevu talepleri</h2><span class="badge" data-count-requests></span></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Talep tarihi</th><th>Ad soyad</th><th>Telefon</th><th>Konu</th><th>Tercih</th><th>Durum</th><th></th></tr></thead>
+                        <tbody data-list-requests></tbody>
+                    </table>
+                </div>
+                <p class="message" data-empty-requests role="status"></p>
+            </section>
+            <section class="appointment-group" aria-labelledby="confirmed-title">
+                <div class="toolbar"><h2 id="confirmed-title">Onaylanmış randevular</h2><span class="badge" data-count-confirmed></span></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Randevu tarihi</th><th>Ad soyad</th><th>Telefon</th><th>İşlem</th><th>Detay</th><th>Durum</th><th></th></tr></thead>
+                        <tbody data-list-confirmed></tbody>
+                    </table>
+                </div>
+                <p class="message" data-empty-confirmed role="status"></p>
             </div>
             <p class="message" data-message role="status"></p>
         </section>
+        <dialog data-editor aria-labelledby="editor-title">
+            <form method="dialog" data-editor-form class="appointment-editor">
+                <div class="toolbar">
+                    <h2 id="editor-title" data-editor-title>Randevu detayı</h2>
+                    <button type="button" class="btn btn-quiet" data-close-editor aria-label="Pencereyi kapat">Kapat</button>
+                </div>
+                <div class="appointment-person" data-editor-person>
+                    <strong data-editor-name></strong>
+                    <a data-editor-phone></a>
+                </div>
+                <div class="appointment-create-fields" data-create-fields hidden>
+                    <div class="row">
+                        <label for="editor-name-input">Ad soyad</label>
+                        <input id="editor-name-input" type="text" data-editor-name-input maxlength="100" autocomplete="name">
+                    </div>
+                    <div class="row">
+                        <label for="editor-phone-input">Telefon</label>
+                        <input id="editor-phone-input" type="tel" data-editor-phone-input maxlength="20" autocomplete="tel">
+                    </div>
+                    <div class="row">
+                        <label for="editor-topic-input">Randevu konusu</label>
+                        <input id="editor-topic-input" type="text" data-editor-topic maxlength="100">
+                    </div>
+                </div>
+                <div class="row scheduled-picker">
+                    <div>
+                        <label for="scheduled-date">Randevu tarihi</label>
+                        <input id="scheduled-date" type="date" data-scheduled-date>
+                    </div>
+                    <div>
+                        <label for="scheduled-time">Randevu saati</label>
+                        <input id="scheduled-time" type="time" step="900" data-scheduled-time>
+                    </div>
+                </div>
+                <fieldset class="row service-picker">
+                    <legend>Randevu içeriği</legend>
+                    <label><input type="checkbox" value="gorusme" data-service> Görüşme</label>
+                    <label><input type="checkbox" value="akupunktur" data-service> Akupunktur</label>
+                    <label><input type="checkbox" value="hacamat" data-service> Hacamat</label>
+                </fieldset>
+                <div class="row">
+                    <label for="admin-note">Randevu detayları ve admin notu</label>
+                    <textarea id="admin-note" data-admin-note maxlength="2000" rows="5"></textarea>
+                </div>
+                <div class="row">
+                    <label for="editor-status">Durum</label>
+                    <select id="editor-status" data-editor-status>
+                        <option value="new">Yeni</option>
+                        <option value="contacted">Arandı</option>
+                        <option value="confirmed">Onaylandı</option>
+                        <option value="done">Tamamlandı</option>
+                        <option value="cancelled">İptal</option>
+                    </select>
+                </div>
+                <p class="message" data-editor-message role="status"></p>
+                <div class="actions">
+                    <button type="submit" class="btn btn-quiet" data-save-editor>Kaydet</button>
+                    <button type="button" class="btn" data-confirm-appointment>Onayla</button>
+                    <button type="button" class="btn btn-danger" data-cancel-appointment>Randevuyu iptal et</button>
+                </div>
+            </form>
+        </dialog>
     </main>
 </body>
 </html>
