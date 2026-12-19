@@ -6,11 +6,11 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
     <title>Yönetim paneli</title>
-    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/admin.css?v=bulk-publish-v2">
     <script src="../js/vendor/supabase.js" defer></script>
     <script src="../js/supabase-client.js" defer></script>
     <script src="../js/admin/common.js?v=calendar-nav-v2" defer></script>
-    <script src="../js/admin/dashboard.js" defer></script>
+    <script src="../js/admin/dashboard.js?v=bulk-publish-v2" defer></script>
 </head>
 <body data-page="index">
     <header class="admin-header"><nav data-admin-nav aria-label="Yönetim menüsü"></nav></header>
@@ -22,9 +22,20 @@
             <div class="stat"><strong data-count="posts-published">…</strong><span>Yayında yazı</span></div>
             <div class="stat"><strong data-count="posts-draft">…</strong><span>Taslak yazı</span></div>
         </div>
+        <section class="card draft-management-card">
+            <div class="toolbar"><div><h2>Taslak yazıları yönet</h2><p class="hint">Yayınlanmaya hazır taslakları buradan topluca yayınlayabilirsiniz.</p></div><button class="btn btn-publish-ready" type="button" data-open-bulk-publish disabled>Yayınlanmaya hazır içerikler <span data-draft-count>0</span></button></div>
+        </section>
         <div class="card">
             <p><a href="posts.html">Yazıları yönet</a> · <a href="appointments.html">Randevu taleplerini görüntüle</a></p>
         </div>
+
+        <dialog class="bulk-publish-dialog" data-bulk-dialog>
+            <div class="toolbar"><h2>Yayınlanmaya hazır içerikler</h2><button class="btn btn-quiet" type="button" data-close-bulk aria-label="Kapat">Kapat</button></div>
+            <div class="bulk-publish-toolbar"><div class="actions"><button class="btn btn-quiet" type="button" data-select-all>Tümünü seç</button><button class="btn btn-quiet" type="button" data-clear-all>Tümünü kaldır</button></div><span class="hint" data-selected-count>0 seçildi</span></div>
+            <div class="draft-list" data-draft-list></div>
+            <div class="actions"><button class="btn btn-quiet" type="button" data-cancel-bulk>Vazgeç</button><button class="btn btn-publish-ready" type="button" data-publish-selected disabled>Seçilenleri yayınla</button></div>
+            <p class="message" data-bulk-message role="status"></p>
+        </dialog>
     </main>
 </body>
 </html>
