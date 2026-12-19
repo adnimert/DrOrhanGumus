@@ -1,9 +1,9 @@
-# Cloudflare Pages: netlify.toml basliklariyla ayni. Alan adi baglaninca X-Robots-Tag satiri kaldirilir.
+# Cloudflare Pages guvenlik basliklari. Alan adi baglaninca X-Robots-Tag satiri kaldirilir.
 /*
   X-Robots-Tag: noindex, nofollow
-  X-Frame-Options: DENY
+  X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com https://static.wixstatic.com https://urklkvzjobjhtttrwkhi.supabase.co; frame-src https://www.google.com https://challenges.cloudflare.com; connect-src 'self' https://urklkvzjobjhtttrwkhi.supabase.co https://challenges.cloudflare.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com https://static.wixstatic.com https://urklkvzjobjhtttrwkhi.supabase.co; frame-src 'self' https://www.google.com https://challenges.cloudflare.com; connect-src 'self' https://urklkvzjobjhtttrwkhi.supabase.co https://challenges.cloudflare.com; base-uri 'self'; form-action 'self'; frame-ancestors 'self'

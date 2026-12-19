@@ -29,7 +29,8 @@ const pages = [
 
 const whatsappUrl = 'https://wa.me/905441878780?text=' + encodeURIComponent('Merhaba, web siteniz üzerinden randevu hakkında bilgi almak istiyorum.');
 
-const currentPage = location.pathname.split('/').pop() || 'index.html';
+const rawPage = location.pathname.replace(/\/+$/, '').split('/').pop() || 'index.html';
+const currentPage = rawPage.includes('.') ? rawPage : `${rawPage}.html`;
 const renderNavigation = list => list.map(([url, label]) => `<li><a href="${url}"${url === currentPage || (url === 'services.html' && currentPage.startsWith('tedavi-')) ? ' aria-current="page"' : ''}>${label}</a></li>`).join('');
 const navigation = renderNavigation(pages);
 const desktopNavigation = navigation;

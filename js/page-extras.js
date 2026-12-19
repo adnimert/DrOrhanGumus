@@ -1,6 +1,7 @@
 // Sayfaya özel küçük eklentiler: blogda "daha fazla göster", SSS'de tümünü aç/kapat, gizlilikte içindekiler.
 (() => {
-    const page = location.pathname.split('/').pop() || 'index.html';
+    const rawPage = location.pathname.replace(/\/+$/, '').split('/').pop() || 'index.html';
+    const page = rawPage.includes('.') ? rawPage : `${rawPage}.html`;
 
     // İçerik sonradan (CMS/yazılar) değişebileceği için kısa gecikmeyle yeniden uygular.
     const watch = (root, run) => {

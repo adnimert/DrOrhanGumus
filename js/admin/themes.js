@@ -187,6 +187,7 @@ async function save() {
         if (error) return setMessage('Kaydedilemedi: ' + error.message, 'error');
     }
     saved = { ...work };
+    try { localStorage.removeItem('site-content-v1'); } catch {}
     setMessage('Kaydedildi. Ziyaretçiler yeni renkleri bir sonraki sayfa açışında görür.', 'ok');
 }
 
@@ -196,6 +197,7 @@ async function resetAll() {
     if (error) return setMessage('Sıfırlanamadı: ' + error.message, 'error');
     saved = {};
     work = {};
+    try { localStorage.removeItem('site-content-v1'); } catch {}
     refresh();
     setMessage('Varsayılan temaya dönüldü.', 'ok');
 }

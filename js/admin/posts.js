@@ -140,10 +140,18 @@ async function savePost(event) {
             : { data: null };
         payload.published_at = data?.published_at ?? new Date().toISOString();
     }
-    const query = currentId
-        ? db.from('posts').update(payload).eq('id', currentId)
-        : db.from('posts').insert(payload);
-    const { error } = await query;
+    const runWrite = body => currentId
+        ? db.from('posts').update(body).eq('id', currentId)
+        : db.from('posts').insert(body);
+    let { error } = await runWrite(payload);
+    if (error && (error.code === '42703' || String(error.message).includes('source_url'))) {
+        if (payload.source_url) {
+            setMessage(message, 'Kaynak bağlantısı alanı veritabanında henüz yok; önce supabase/posts-section.sql dosyasını çalıştırın veya kaynak alanını boş bırakın.', 'error');
+            return;
+        }
+        const { source_url, ...fallback } = payload;
+        ({ error } = await runWrite(fallback));
+    }
     if (error) {
         setMessage(message, error.code === '23505'
             ? 'Bu adres (slug) başka bir yazıda kullanılıyor.'

@@ -155,6 +155,7 @@ function sectionCard(section) {
         }
         for (const { key, value } of upserts) stored[key] = clone(value);
         for (const key of removals) delete stored[key];
+        try { localStorage.removeItem('site-content-v1'); } catch {}
         setMessage(message, upserts.length || removals.length ? 'Kaydedildi. Sitede hemen görünür.' : 'Değişiklik yok.', 'ok');
     };
 
@@ -165,6 +166,7 @@ function sectionCard(section) {
             const { error } = await db.from('site_content').delete().in('key', keys);
             if (error) return setMessage(message, 'Sıfırlanamadı: ' + error.message, 'error');
             for (const key of keys) delete stored[key];
+            try { localStorage.removeItem('site-content-v1'); } catch {}
         }
         reset();
         renderFields();

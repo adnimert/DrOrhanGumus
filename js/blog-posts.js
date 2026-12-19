@@ -3,11 +3,17 @@
     if (!host) return;
     const summary = host.dataset.summary || 'Yazının devamını okuyun';
 
-    const { data, error } = await db.from('posts')
-        .select('slug, title, excerpt, body, image_url, image_alt, category, source_url')
+    const section = host.dataset.section || 'blog';
+    const fetchPosts = columns => db.from('posts')
+        .select(columns)
         .eq('status', 'published')
-        .eq('section', host.dataset.section || 'blog')
+        .eq('section', section)
         .order('published_at', { ascending: false });
+
+    let { data, error } = await fetchPosts('slug, title, excerpt, body, image_url, image_alt, category, source_url');
+    if (error && (error.code === '42703' || String(error.message).includes('source_url'))) {
+        ({ data, error } = await fetchPosts('slug, title, excerpt, body, image_url, image_alt, category'));
+    }
     if (error || !data?.length) return;
     document.querySelector('[data-empty]')?.remove();
 
