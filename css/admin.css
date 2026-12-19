@@ -129,6 +129,7 @@ input[type=range]{width:100%;padding:0}
 .nav-toggle[aria-expanded=true]::before{transform:rotate(45deg)}
 .nav-sub{margin:2px 0 4px!important;padding-left:6px!important}
 
+@media(min-width:801px){.admin-main.calendar-page-main{max-width:none;width:calc(100% - 260px)}}
 .calendar-card{overflow:hidden}
 .calendar-toolbar{align-items:flex-start}
 .calendar-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
@@ -139,15 +140,15 @@ input[type=range]{width:100%;padding:0}
 .calendar-views .btn[aria-pressed=true]{background:var(--card);border-color:var(--line);color:var(--accent-dark);box-shadow:var(--shadow)}
 .calendar-period{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0 12px}
 .calendar-period h2{margin:0;font-size:20px}
-.calendar-board{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-.calendar-week-head,.calendar-time-grid{display:grid;grid-template-columns:64px repeat(7,minmax(124px,1fr));min-width:930px}
+.calendar-board{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.calendar-week-head,.calendar-time-grid{display:grid;grid-template-columns:64px repeat(7,minmax(150px,1fr));min-width:1114px}
 .calendar-week-head{border-bottom:1px solid var(--line);background:#f8faf9}
 .calendar-day-head{padding:12px 10px;border-left:1px solid var(--line);text-align:center;color:var(--muted);font-size:13px}
 .calendar-day-head strong{display:block;color:var(--ink);font-size:15px}
 .calendar-day-head.today strong{color:var(--accent-dark)}
-.calendar-time-grid{grid-auto-rows:64px}
+.calendar-time-grid{grid-auto-rows:52px}
 .calendar-time-label{padding:8px 8px 0;text-align:right;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}
-.calendar-time-cell{min-width:0;padding:4px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);overflow:auto}
+.calendar-time-cell{min-width:0;padding:3px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);overflow-y:auto}
 .calendar-time-cell:hover,.calendar-date-cell:hover{background:#f4faf7}
 .calendar-time-cell.today{background:#fbfdfc}
 .calendar-time-grid.day{grid-template-columns:64px minmax(260px,1fr);min-width:420px}

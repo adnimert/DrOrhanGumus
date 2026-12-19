@@ -140,21 +140,29 @@ function timeGrid(days) {
         el('div', { class: 'calendar-day-head', text: 'Saat' }),
         ...days.map(dayHead));
     const grid = el('div', { class: 'calendar-time-grid' + (days.length === 1 ? ' day' : '') });
-    for (let hour = 0; hour < 24; hour++) {
-        grid.append(el('div', { class: 'calendar-time-label', text: `${String(hour).padStart(2, '0')}:00` }));
-        days.forEach(day => {
-            const slot = new Date(day);
-            slot.setHours(hour, 0, 0, 0);
-            const cell = el('div', {
-                class: 'calendar-time-cell' + (sameDay(day, new Date()) ? ' today' : ''),
-                ondblclick: () => openCreateAt(slot, true)
+    for (let hour = 8; hour < 20; hour++) {
+        for (const minute of [0, 30]) {
+            grid.append(el('div', {
+                class: 'calendar-time-label',
+                text: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+            }));
+            days.forEach(day => {
+                const slot = new Date(day);
+                slot.setHours(hour, minute, 0, 0);
+                const cell = el('div', {
+                    class: 'calendar-time-cell' + (sameDay(day, new Date()) ? ' today' : ''),
+                    ondblclick: () => openCreateAt(slot, true)
+                });
+                appointments
+                    .filter(row => {
+                        const date = appointmentDate(row);
+                        return sameDay(date, day) && date.getHours() === hour && date.getMinutes() === minute;
+                    })
+                    .sort((first, second) => appointmentDate(first) - appointmentDate(second))
+                    .forEach(row => cell.append(eventNode(row)));
+                grid.append(cell);
             });
-            appointments
-                .filter(row => sameDay(appointmentDate(row), day) && appointmentDate(row).getHours() === hour)
-                .sort((first, second) => appointmentDate(first) - appointmentDate(second))
-                .forEach(row => cell.append(eventNode(row)));
-            grid.append(cell);
-        });
+        }
     }
     return [head, grid];
 }

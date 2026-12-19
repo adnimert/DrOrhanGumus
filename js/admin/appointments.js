@@ -61,7 +61,10 @@ function localTimeValue(value) {
 
 function defaultTimeValue() {
     const date = new Date();
-    date.setMinutes(Math.floor(date.getMinutes() / 15) * 15, 0, 0);
+    date.setMinutes(Math.floor(date.getMinutes() / 30) * 30, 0, 0);
+    let hours = date.getHours();
+    if (hours < 8) return '08:00';
+    if (hours >= 20 || (hours === 19 && date.getMinutes() === 30)) return '19:30';
     return localTimeValue(date);
 }
 
@@ -189,6 +192,24 @@ async function saveEditor(event, forcedStatus = null) {
         ? new Date(`${scheduledDate.value}T${scheduledTime.value}`)
         : null;
     if (date && Number.isNaN(date.getTime())) return setMessage(editorMessage, 'Tarih ve saat geçersiz.', 'error');
+    if (date) {
+        const hours = date.getHours();
+        const minutes = date.getMinutes();
+        if (hours < 8 || hours >= 20 || (minutes !== 0 && minutes !== 30)) {
+            return setMessage(editorMessage, 'Randevu saatleri 08:00-20:00 arasında ve 30 dakikalık aralıklarla seçilmelidir.', 'error');
+        }
+    }
+    if (date && (status === 'confirmed' || status === 'done')) {
+        const occupied = rows.filter(item => {
+            if (item.id === editingId || !item.scheduled_at) return false;
+            if (item.status !== 'confirmed' && item.status !== 'done') return false;
+            const scheduled = new Date(item.scheduled_at);
+            return scheduled.getTime() === date.getTime();
+        }).length;
+        if (occupied >= 2) {
+            return setMessage(editorMessage, 'Bu 30 dakikalık saat diliminde 2 randevu dolu. Lütfen başka bir saat seçin.', 'error');
+        }
+    }
     const name = isCreating ? editorNameInput.value.trim() : row.name;
     const phone = isCreating ? editorPhoneInput.value.trim() : row.phone;
     if (isCreating && !name) return setMessage(editorMessage, 'Ad soyad alanını doldurun.', 'error');

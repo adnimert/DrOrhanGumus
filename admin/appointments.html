@@ -6,11 +6,11 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
     <title>Randevular | Yönetim paneli</title>
-    <link rel="stylesheet" href="../css/admin.css?v=appointments-v3">
+    <link rel="stylesheet" href="../css/admin.css?v=appointments-v5">
     <script src="../js/vendor/supabase.js" defer></script>
     <script src="../js/supabase-client.js" defer></script>
     <script src="../js/admin/common.js?v=calendar-nav-v3" defer></script>
-    <script src="../js/admin/appointments.js?v=appointments-v4" defer></script>
+    <script src="../js/admin/appointments.js?v=appointments-v5" defer></script>
 </head>
 <body data-page="appointments">
     <header class="admin-header"><nav data-admin-nav aria-label="Yönetim menüsü"></nav></header>
@@ -87,7 +87,7 @@
                     </div>
                     <div>
                         <label for="scheduled-time">Randevu saati</label>
-                        <input id="scheduled-time" type="time" step="900" data-scheduled-time>
+                        <input id="scheduled-time" type="time" min="08:00" max="19:30" step="1800" data-scheduled-time>
                     </div>
                 </div>
                 <fieldset class="row service-picker">
