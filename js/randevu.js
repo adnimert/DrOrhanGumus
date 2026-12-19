@@ -3,12 +3,9 @@ const errorBox = document.querySelector('[data-form-error]');
 const successBox = document.querySelector('[data-form-success]');
 const submitButton = form.querySelector('button[type=submit]');
 const whatsappButton = form.querySelector('[data-whatsapp]');
-const turnstileHost = form.querySelector('[data-turnstile]');
 
 // Gizlilik metni değiştiğinde artırın; her talepte kabul edilen sürüm saklanır.
 const CONSENT_VERSION = 'v1';
-// Cloudflare Turnstile etkinleştirildiğinde site anahtarı buraya yazılır (boşsa kapalı).
-const TURNSTILE_SITE_KEY = '0x4AAAAAAGxdiVAYGtGz-S7W';
 const ENDPOINT = '/api/appointment';
 
 const defaultWhatsappNumber = '905441878780';
@@ -16,11 +13,9 @@ const currentWhatsappNumber = () => String(window.cmsContent?.['site.whatsapp'] 
 
 const ERRORS = {
     rate: 'Kısa süre önce bir talep gönderdiniz. Lütfen biraz bekleyin veya WhatsApp ile yazın.',
-    captcha: 'Doğrulama tamamlanamadı. Lütfen tekrar deneyin.',
     default: 'Talebiniz gönderilemedi. Lütfen daha sonra tekrar deneyin veya WhatsApp ile yazın.'
 };
 
-let turnstileToken = '';
 
 function showError(text) {
     successBox.hidden = true;
@@ -55,19 +50,16 @@ form.addEventListener('submit', async event => {
     event.preventDefault();
     const value = readForm();
     if (!value) return;
-    if (TURNSTILE_SITE_KEY && !turnstileToken) return showError(ERRORS.captcha);
 
     submitButton.disabled = true;
     try {
         const response = await fetch(ENDPOINT, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...value, consent: true, consentVersion: CONSENT_VERSION, turnstile: turnstileToken })
+            body: JSON.stringify({ ...value, consent: true, consentVersion: CONSENT_VERSION })
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.ok) {
-            if (window.turnstile) window.turnstile.reset();
-            turnstileToken = '';
             return showError(ERRORS[result.error] ?? ERRORS.default);
         }
         form.reset();
@@ -79,7 +71,6 @@ form.addEventListener('submit', async event => {
         submitButton.disabled = false;
     }
 });
-
 whatsappButton.addEventListener('click', () => {
     const value = readForm();
     if (!value) return;
@@ -88,15 +79,3 @@ whatsappButton.addEventListener('click', () => {
     if (value.note) lines.push(`Not: ${value.note}`);
     window.open(`https://wa.me/${currentWhatsappNumber()}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
 });
-
-if (TURNSTILE_SITE_KEY) {
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.async = true;
-    script.onload = () => window.turnstile.render(turnstileHost, {
-        sitekey: TURNSTILE_SITE_KEY,
-        callback: token => { turnstileToken = token; },
-        'expired-callback': () => { turnstileToken = ''; }
-    });
-    document.head.append(script);
-}

@@ -66,3 +66,4 @@ Canlıya geçerken eski bağlantıların sunucuda kalıcı olarak yönlendirilme
 5. Eski adreslere sunucu yönlendirmeleri, alan adı ve SEO ayarları uygulanmalıdır.
 6. İstenen videolar, uzman onaylı karşılaştırmalar ve etkileşimli araçlar henüz hazırlanmadı; gerçek içerik ve tıbbi doğrulama gerektirir.
 7. Instagram ve mevcut web sitesindeki farklı telefon numaralarından hangisinin güncel olduğunu hekimle doğrulayın.
+8. Cloudflare Turnstile site-key/domain yapılandırması düzeltilmeli; randevu formuna yeniden eklenmeden önce canlı `pages.dev` alanında doğrulanmalıdır.

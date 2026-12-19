@@ -1,7 +1,7 @@
 // Randevu talebi uç noktası (Cloudflare Pages Functions): doğrular, spam kontrolü yapar, Supabase'e service anahtarıyla yazar.
 // Ortam değişkenleri (Cloudflare > Pages projesi > Settings > Variables and Secrets):
 //   SUPABASE_URL, SUPABASE_SECRET_KEY (zorunlu)
-//   TURNSTILE_SECRET (isteğe bağlı), RESEND_API_KEY + NOTIFY_EMAIL (+ NOTIFY_FROM) (isteğe bağlı)
+//   RESEND_API_KEY + NOTIFY_EMAIL (+ NOTIFY_FROM) (isteğe bağlı)
 
 const json = (status, body) => new Response(JSON.stringify(body), {
     status,
@@ -18,14 +18,6 @@ async function countRecent(base, key, filter, limit) {
     const response = await fetch(`${base}/rest/v1/appointments?select=id&${filter}&limit=${limit}`, { headers: supabaseHeaders(key) });
     if (!response.ok) throw new Error('count');
     return (await response.json()).length;
-}
-
-async function verifyTurnstile(secret, token, ip) {
-    if (!token) return false;
-    const body = new URLSearchParams({ secret, response: token });
-    if (ip) body.set('remoteip', ip);
-    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
-    return response.ok && (await response.json()).success === true;
 }
 
 async function notify(env, siteUrl) {
@@ -88,16 +80,6 @@ export async function onRequestPost({ request, env }) {
     if (!/^[+\d][\d\s()-]{9,19}$/.test(phone)) return json(400, { error: 'phone' });
     if (!topic) return json(400, { error: 'topic' });
     if (data.consent !== true || !/^v\d{1,3}$/.test(consentVersion)) return json(400, { error: 'consent' });
-
-    if (env.TURNSTILE_SECRET) {
-        let human = false;
-        try {
-            human = await verifyTurnstile(env.TURNSTILE_SECRET, data.turnstile, request.headers.get('CF-Connecting-IP'));
-        } catch {
-            return json(502, { error: 'captcha' });
-        }
-        if (!human) return json(400, { error: 'captcha' });
-    }
 
     try {
         const since = encodeURIComponent(new Date(Date.now() - 10 * 60 * 1000).toISOString());
