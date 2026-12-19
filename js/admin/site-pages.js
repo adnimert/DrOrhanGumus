@@ -102,11 +102,16 @@ function renderBlocks() {
         const accordion = el('details', { class: 'page-block-accordion' });
         if (index === 0) accordion.open = true;
         const typeLabels = { hero: 'Hero', heading: 'Başlık', paragraph: 'Metin', list: 'Liste', faq: 'SSS', image: 'Görsel', button: 'Buton' };
+        const summaryPreview = el('span', { class: 'page-block-preview', text: block.title || 'Düzenlemek için açın' });
         const summary = el('summary', { class: 'page-block-summary' },
             el('span', { class: 'page-block-number', text: `Blok ${index + 1}` }),
             el('strong', { text: typeLabels[block.type] || 'İçerik' }),
-            el('span', { class: 'page-block-preview', text: block.title || 'Düzenlemek için açın' }));
+            summaryPreview);
         const body = el('div', { class: 'page-block-body' });
+        const updateBlockTitle = value => {
+            block.title = value;
+            summaryPreview.textContent = value || 'Düzenlemek için açın';
+        };
         const typeSelect = el('select', { 'aria-label': 'Blok türü' });
         ['hero', 'heading', 'paragraph', 'list', 'faq', 'image', 'button'].forEach(type => {
             typeSelect.append(el('option', { value: type, text: typeLabels[type] }));
@@ -121,24 +126,24 @@ function renderBlocks() {
         const controls = [el('div', { class: 'row' }, el('label', { text: 'Blok türü' }), typeSelect)];
 
         if (block.type === 'heading') {
-            controls.push(inputField('Başlık', block.title, value => { block.title = value; }));
+            controls.push(inputField('Başlık', block.title, updateBlockTitle));
         } else if (block.type === 'paragraph') {
-            controls.push(inputField('Başlık', block.title, value => { block.title = value; }));
+            controls.push(inputField('Başlık', block.title, updateBlockTitle));
             controls.push(inputField('Metin', block.body, value => { block.body = value; }, { textarea: true, short: true }));
         } else if (block.type === 'hero') {
-            controls.push(inputField('Başlık', block.title, value => { block.title = value; }));
+            controls.push(inputField('Başlık', block.title, updateBlockTitle));
             controls.push(inputField('Metin', block.body, value => { block.body = value; }, { textarea: true, short: true }));
             controls.push(inputField('Buton yazısı', block.buttonLabel, value => { block.buttonLabel = value; }));
             controls.push(inputField('Buton adresi', block.buttonUrl, value => { block.buttonUrl = value; }));
         } else if (block.type === 'list') {
-            controls.push(inputField('Başlık', block.title, value => { block.title = value; }));
+            controls.push(inputField('Başlık', block.title, updateBlockTitle));
             block.items.forEach((item, itemIndex) => {
                 controls.push(inputField(`Madde ${itemIndex + 1}`, item, value => { block.items[itemIndex] = value; }));
                 controls.push(el('div', { class: 'actions' }, el('button', { type: 'button', class: 'btn btn-danger', text: 'Maddeyi sil', onclick: () => { block.items.splice(itemIndex, 1); renderBlocks(); } })));
             });
             controls.push(el('div', { class: 'actions' }, el('button', { type: 'button', class: 'btn btn-quiet', text: 'Madde ekle', onclick: () => { block.items.push(''); renderBlocks(); } })));
         } else if (block.type === 'faq') {
-            controls.push(inputField('Başlık', block.title, value => { block.title = value; }));
+            controls.push(inputField('Başlık', block.title, updateBlockTitle));
             block.items.forEach((item, itemIndex) => {
                 controls.push(inputField(`Soru ${itemIndex + 1}`, item.question, value => { item.question = value; }));
                 controls.push(inputField(`Cevap ${itemIndex + 1}`, item.answer, value => { item.answer = value; }, { textarea: true, short: true }));
