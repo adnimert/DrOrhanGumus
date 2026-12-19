@@ -31,8 +31,12 @@ async function requireAdmin() {
 const ADMIN_NAV = [
     { label: 'Özet', href: 'index.html', id: 'index' },
     { group: 'Sayfalar' },
+    { label: 'Tüm sayfalar', href: 'pages.html', id: 'pages' },
     { label: 'Ana sayfa', href: 'page.html?p=home', id: 'home' },
     { label: 'Hakkımda', href: 'page.html?p=about', id: 'about' },
+    { label: 'Ödüller', href: 'page.html?p=awards', id: 'awards' },
+    { label: 'Kitaplar', href: 'page.html?p=books', id: 'books' },
+    { label: 'Görüşme hazırlığı', href: 'page.html?p=hazirlik', id: 'hazirlik' },
     { label: 'Öneriler', href: 'posts.html?s=oneriler', id: 'oneriler' },
     { label: 'Tedaviler', href: 'page.html?p=services', id: 'services', parent: true },
     { label: 'Hacamat', href: 'page.html?p=tedavi-hacamat', id: 'tedavi-hacamat', child: true },

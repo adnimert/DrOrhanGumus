@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Sayfalar | Yönetim paneli</title>
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/vendor/supabase.js" defer></script>
+    <script src="../js/supabase-client.js" defer></script>
+    <script src="../js/admin/common.js" defer></script>
+    <script src="../js/admin/site-pages.js" defer></script>
+</head>
+<body data-page="pages">
+    <header class="admin-header"><nav data-admin-nav aria-label="Yönetim menüsü"></nav></header>
+    <main class="admin-main">
+        <div class="toolbar">
+            <h1>Sayfalar</h1>
+            <button type="button" class="btn" data-new-page disabled>Yeni sayfa</button>
+        </div>
+        <p class="message" data-pages-message role="status"></p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Sayfa</th><th>Durum</th><th>Blok</th><th>İşlem</th></tr></thead>
+                <tbody data-page-list></tbody>
+            </table>
+        </div>
+        <section class="card" data-page-editor hidden>
+            <div class="toolbar">
+                <h2 data-page-editor-title>Sayfa düzenle</h2>
+                <a class="btn btn-quiet" data-page-preview target="_blank" rel="noopener" hidden>Önizleme</a>
+            </div>
+            <form data-page-form>
+                <div class="row"><label for="page-title">Sayfa başlığı</label><input id="page-title" name="title" maxlength="120" required></div>
+                <div class="row"><label for="page-slug">Sayfa adresi (slug)</label><input id="page-slug" name="slug" maxlength="100" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required><p class="hint">Örnek: ozel-kampanya. Dinamik adres /sayfa.html?slug=ozel-kampanya şeklinde olur.</p></div>
+                <div class="row"><label for="page-description">SEO açıklaması</label><textarea id="page-description" name="description" class="short" maxlength="300"></textarea></div>
+                <div class="row"><label for="page-status">Yayın durumu</label><select id="page-status" name="status"><option value="draft">Taslak</option><option value="published">Yayında</option></select></div>
+                <div class="row"><label>İçerik blokları</label><div data-block-list></div><button type="button" class="btn btn-quiet" data-add-block>Blok ekle</button></div>
+                <div class="actions">
+                    <button type="submit" class="btn">Kaydet</button>
+                    <button type="button" class="btn btn-danger" data-delete-page>Sil</button>
+                    <button type="button" class="btn btn-quiet" data-close-editor>İptal</button>
+                </div>
+                <p class="message" data-editor-message role="status"></p>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

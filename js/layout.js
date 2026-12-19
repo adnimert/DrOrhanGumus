@@ -15,6 +15,44 @@ window.applySiteTheme = (saved, root = document.documentElement) => {
 try {
     window.applySiteTheme(JSON.parse(localStorage.getItem('site-content-v1') ?? 'null'));
 } catch { /* gecersiz onbellek yok sayilir */ }
+
+window.applySiteLayout = (saved, root = document.documentElement) => {
+    const map = window.__layoutPreview ?? saved;
+    const numberValue = (key, fallback) => {
+        const value = Number(map?.[key]);
+        return Number.isFinite(value) && value >= 0 ? value : fallback;
+    };
+    const settings = {
+        headerHeight: numberValue('layout.header-height', 72),
+        mobileHeaderHeight: numberValue('layout.mobile-header-height', 64),
+        stickyTop: numberValue('layout.sticky-top', 10),
+        mobileSideMargin: numberValue('layout.mobile-side-margin', 12),
+        hotspotHeight: numberValue('layout.hotspot-height', 92),
+        hideAfterScroll: numberValue('layout.hide-after-scroll', 140),
+        idleSeconds: numberValue('layout.auto-reveal-idle-seconds', 3),
+        revealSeconds: numberValue('layout.auto-reveal-duration-seconds', 2)
+    };
+    window.__layoutSettings = settings;
+    root.style.setProperty('--header-height', `${settings.headerHeight}px`);
+    root.style.setProperty('--mobile-header-height', `${settings.mobileHeaderHeight}px`);
+    root.style.setProperty('--sticky-top', `${settings.stickyTop}px`);
+    root.style.setProperty('--mobile-header-margin', `${settings.mobileSideMargin}px`);
+    root.style.setProperty('--header-hotspot-height', `${settings.hotspotHeight}px`);
+    root.style.setProperty('--header-reveal-duration', `${settings.revealSeconds}s`);
+
+    if (Array.isArray(map?.['cms.menu'])) {
+        const menu = map['cms.menu'].filter(item => item?.label && item?.url);
+        if (menu.length) {
+            const current = location.pathname.replace(/\/+$/, '').split('/').pop() || 'index.html';
+            const normalized = current.includes('.') ? current : `${current}.html`;
+            const links = menu.map(item => `<li><a href="${item.url}"${item.url === normalized || (item.url === 'services.html' && normalized.startsWith('tedavi-')) ? ' aria-current="page"' : ''}>${item.label}</a></li>`).join('');
+            document.querySelectorAll('.desktop-nav ul, .mobile-nav ul').forEach(list => { list.innerHTML = links; });
+        }
+    }
+};
+try {
+    window.applySiteLayout(JSON.parse(localStorage.getItem('site-content-v1') ?? 'null'));
+} catch { /* gecersiz onbellek yok sayilir */ }
 const pages = [
     ['index.html', 'Ana Sayfa'],
     ['about.html', 'Hakkımda'],
@@ -71,17 +109,18 @@ document.querySelector('[data-site-footer]').innerHTML = `
     let autoReveal = false;
     let idleTimer = null;
     const isDesktop = () => !matchMedia('(max-width: 850px)').matches;
-    const update = () => header.classList.toggle('is-away', scrollY > 140 && !hover && !autoReveal && !header.contains(document.activeElement));
+    const layout = () => window.__layoutSettings || {};
+    const update = () => header.classList.toggle('is-away', scrollY > (layout().hideAfterScroll ?? 140) && !hover && !autoReveal && !header.contains(document.activeElement));
     const scheduleAutoReveal = () => {
         clearTimeout(idleTimer);
         if (!isDesktop()) return;
         idleTimer = setTimeout(() => {
-            if (scrollY > 140 && !hover && header.classList.contains('is-away')) {
+            if (scrollY > (layout().hideAfterScroll ?? 140) && !hover && header.classList.contains('is-away')) {
                 header.classList.add('is-auto-reveal');
                 autoReveal = true;
                 update();
             }
-        }, 3000);
+        }, (layout().idleSeconds ?? 3) * 1000);
     };
     hotspot.addEventListener('mouseenter', () => { hover = true; clearTimeout(idleTimer); update(); });
     header.addEventListener('mouseenter', () => { hover = true; clearTimeout(idleTimer); update(); });

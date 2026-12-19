@@ -16,6 +16,9 @@ const ADMIN_PAGES = {
         preview: '../about.html',
         slots: [{ key: 'about.portrait', title: 'Portre fotoğrafı', single: true, description: 'Yalnızca listedeki ilk etkin fotoğraf gösterilir; yoksa sayfadaki varsayılan fotoğraf görünür.' }]
     },
+    awards: { label: 'Ödüller', source: '../awards.html', preview: '../awards.html' },
+    books: { label: 'Kitaplar', source: '../books.html', preview: '../books.html' },
+    hazirlik: { label: 'Görüşme hazırlığı', source: '../hazirlik-listesi.html', preview: '../hazirlik-listesi.html' },
     contact: {
         label: 'İletişim',
         source: '../contact.html',
@@ -23,7 +26,15 @@ const ADMIN_PAGES = {
         slots: [{ key: 'contact.photo', title: 'Sayfa fotoğrafı', single: true, description: 'Yalnızca listedeki ilk etkin fotoğraf gösterilir; yoksa sayfadaki varsayılan fotoğraf görünür.' }]
     },
     services: { label: 'Tedaviler', source: '../services.html', preview: '../services.html' },
-    'tedavi-hacamat': { label: 'Hacamat', source: '../tedavi-hacamat.html', preview: '../tedavi-hacamat.html' },
+    'tedavi-hacamat': {
+        label: 'Hacamat',
+        source: '../tedavi-hacamat.html',
+        preview: '../tedavi-hacamat.html',
+        slots: [
+            { key: 'tedavi.hacamat.clinic', title: 'Klinik hazırlık görseli', single: true, description: 'Hacamatın “1. Hacamat nedir?” bölümündeki klinik hazırlık görselini yönetin.' },
+            { key: 'tedavi.hacamat.cups', title: 'Kupa setleri görseli', single: true, description: 'Kuru kupa, sıcak kupa ve hacamat farklarının altında gösterilen görseli yönetin.' }
+        ]
+    },
     'tedavi-suluk': { label: 'Sülük tedavisi', source: '../tedavi-suluk.html', preview: '../tedavi-suluk.html' },
     'tedavi-akupunktur': { label: 'Akupunktur', source: '../tedavi-akupunktur.html', preview: '../tedavi-akupunktur.html' },
     'tedavi-prp': { label: 'PRP', source: '../tedavi-prp.html', preview: '../tedavi-prp.html' },
@@ -36,6 +47,45 @@ const ADMIN_PAGES = {
         label: 'Genel ayarlar',
         preview: '../index.html',
         schema: [
+            {
+                title: 'Üst menü',
+                fields: [
+                    {
+                        kind: 'list',
+                        key: 'cms.menu',
+                        label: 'Menü öğeleri',
+                        itemLabel: 'Menü öğesi',
+                        fields: [
+                            { name: 'label', label: 'Menü yazısı', kind: 'text' },
+                            { name: 'url', label: 'Sayfa adresi', kind: 'url' }
+                        ],
+                        default: [
+                            { label: 'Ana Sayfa', url: 'index.html' },
+                            { label: 'Hakkımda', url: 'about.html' },
+                            { label: 'Öneriler', url: 'oneriler.html' },
+                            { label: 'Tedaviler', url: 'services.html' },
+                            { label: 'Testler', url: 'testler.html' },
+                            { label: 'Yayınlarım', url: 'yayinlarim.html' },
+                            { label: 'Blog', url: 'blog.html' },
+                            { label: 'SSS', url: 'sss.html' },
+                            { label: 'İletişim', url: 'contact.html' }
+                        ]
+                    }
+                ]
+            },
+            {
+                title: 'Header ve sticky menü',
+                fields: [
+                    { kind: 'text', key: 'layout.header-height', label: 'Desktop menü yüksekliği (px)', default: '72' },
+                    { kind: 'text', key: 'layout.mobile-header-height', label: 'Mobil menü yüksekliği (px)', default: '64' },
+                    { kind: 'text', key: 'layout.sticky-top', label: 'Sticky üst mesafe (px)', default: '10' },
+                    { kind: 'text', key: 'layout.mobile-side-margin', label: 'Mobil menü yan boşluğu (px)', default: '12' },
+                    { kind: 'text', key: 'layout.hotspot-height', label: 'Fare açılma alanı yüksekliği (px)', default: '92' },
+                    { kind: 'text', key: 'layout.hide-after-scroll', label: 'Menüyü gizleme kaydırma eşiği (px)', default: '140' },
+                    { kind: 'text', key: 'layout.auto-reveal-idle-seconds', label: 'Otomatik açılma bekleme süresi (saniye)', default: '3' },
+                    { kind: 'text', key: 'layout.auto-reveal-duration-seconds', label: 'Otomatik açılma animasyon süresi (saniye)', default: '2' }
+                ]
+            },
             {
                 title: 'İletişim bilgileri',
                 fields: [
