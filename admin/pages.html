@@ -5,18 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Sayfalar | Yönetim paneli</title>
-    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/admin.css?v=pages-accordion-v1">
     <script src="../js/vendor/supabase.js" defer></script>
     <script src="../js/supabase-client.js" defer></script>
     <script src="../js/admin/common.js?v=calendar-nav-v2" defer></script>
-    <script src="../js/admin/site-pages.js" defer></script>
+    <script src="../js/admin/site-pages.js?v=pages-accordion-v1" defer></script>
 </head>
 <body data-page="pages">
     <header class="admin-header"><nav data-admin-nav aria-label="Yönetim menüsü"></nav></header>
     <main class="admin-main">
         <div class="toolbar">
             <h1>Sayfalar</h1>
-            <button type="button" class="btn" data-new-page disabled>Yeni sayfa</button>
+            <button type="button" class="btn btn-add-content" data-new-page disabled>+ Yeni sayfa oluştur</button>
         </div>
         <p class="message" data-pages-message role="status"></p>
         <div class="table-wrap">
@@ -35,7 +35,7 @@
                 <div class="row"><label for="page-slug">Sayfa adresi (slug)</label><input id="page-slug" name="slug" maxlength="100" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required><p class="hint">Örnek: ozel-kampanya. Dinamik adres /sayfa.html?slug=ozel-kampanya şeklinde olur.</p></div>
                 <div class="row"><label for="page-description">SEO açıklaması</label><textarea id="page-description" name="description" class="short" maxlength="300"></textarea></div>
                 <div class="row"><label for="page-status">Yayın durumu</label><select id="page-status" name="status"><option value="draft">Taslak</option><option value="published">Yayında</option></select></div>
-                <div class="row"><label>İçerik blokları</label><div data-block-list></div><button type="button" class="btn btn-quiet" data-add-block>Blok ekle</button></div>
+                <div class="row page-blocks-field"><label>İçerik blokları</label><div class="page-blocks-toolbar"><p class="hint">Blokları başlıklarına tıklayarak açıp düzenleyebilirsiniz.</p><button type="button" class="btn btn-add-content" data-add-block>+ Yeni içerik bloğu ekle</button></div><div data-block-list></div></div>
                 <div class="actions">
                     <button type="submit" class="btn">Kaydet</button>
                     <button type="button" class="btn btn-danger" data-delete-page>Sil</button>

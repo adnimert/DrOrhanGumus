@@ -99,10 +99,17 @@ function renderBlocks() {
         return;
     }
     currentBlocks.forEach((block, index) => {
-        const card = el('section', { class: 'card' });
+        const accordion = el('details', { class: 'page-block-accordion' });
+        if (index === 0) accordion.open = true;
+        const typeLabels = { hero: 'Hero', heading: 'Başlık', paragraph: 'Metin', list: 'Liste', faq: 'SSS', image: 'Görsel', button: 'Buton' };
+        const summary = el('summary', { class: 'page-block-summary' },
+            el('span', { class: 'page-block-number', text: `Blok ${index + 1}` }),
+            el('strong', { text: typeLabels[block.type] || 'İçerik' }),
+            el('span', { class: 'page-block-preview', text: block.title || 'Düzenlemek için açın' }));
+        const body = el('div', { class: 'page-block-body' });
         const typeSelect = el('select', { 'aria-label': 'Blok türü' });
         ['hero', 'heading', 'paragraph', 'list', 'faq', 'image', 'button'].forEach(type => {
-            typeSelect.append(el('option', { value: type, text: ({ hero: 'Hero', heading: 'Başlık', paragraph: 'Metin', list: 'Liste', faq: 'SSS', image: 'Görsel', button: 'Buton' })[type] }));
+            typeSelect.append(el('option', { value: type, text: typeLabels[type] }));
         });
         typeSelect.value = block.type;
         typeSelect.addEventListener('change', () => {
@@ -158,8 +165,9 @@ function renderBlocks() {
             el('button', { type: 'button', class: 'btn btn-quiet', text: 'Aşağı', ...(index === currentBlocks.length - 1 ? { disabled: '' } : {}), onclick: () => move(1) }),
             el('button', { type: 'button', class: 'btn btn-danger', text: 'Bloğu sil', onclick: () => { currentBlocks.splice(index, 1); renderBlocks(); } })
         ));
-        card.append(...controls);
-        blockList.append(card);
+        body.append(...controls);
+        accordion.append(summary, body);
+        blockList.append(accordion);
     });
 }
 
@@ -178,6 +186,7 @@ function openPage(id) {
     preview.hidden = false;
     editor.hidden = false;
     renderBlocks();
+    editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function openNewPage() {
@@ -189,6 +198,7 @@ function openNewPage() {
     preview.hidden = true;
     editor.hidden = false;
     renderBlocks();
+    editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 async function savePages(event) {

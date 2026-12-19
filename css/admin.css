@@ -34,6 +34,9 @@ a{color:var(--accent)}
 .btn-quiet:hover{background:var(--accent-soft);box-shadow:none}
 .btn-danger{background:transparent;border-color:var(--danger);color:var(--danger)}
 .btn-danger:hover{background:#fbeceb;box-shadow:none}
+.btn-add-content{background:#2f6b57;border-color:#2f6b57;box-shadow:0 3px 10px rgba(47,107,87,.18)}
+.btn-add-content:hover{background:#235143;border-color:#235143;box-shadow:0 4px 12px rgba(35,81,67,.28)}
+.btn-add-content:disabled{background:#9bb7aa;border-color:#9bb7aa;color:#fff}
 .btn-publish-ready{background:#a35d16;border-color:#a35d16;color:#fff}
 .btn-publish-ready:hover{background:#82480f;border-color:#82480f;box-shadow:0 2px 8px rgba(130,72,15,.25)}
 .btn-publish-ready:disabled{background:#d5b48e;border-color:#d5b48e;color:#fff}
@@ -81,6 +84,20 @@ textarea.short{min-height:90px}
 .message.error{color:var(--danger)}
 .message.ok{color:var(--accent-dark)}
 .actions{display:flex;gap:12px;flex-wrap:wrap}
+.page-blocks-field{padding:18px;border:1px solid var(--line);border-radius:12px;background:#fbfdfc}
+.page-blocks-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px}
+.page-blocks-toolbar .hint{margin:0}
+.page-block-accordion{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.page-block-accordion+.page-block-accordion{margin-top:10px}
+.page-block-summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:13px 16px;cursor:pointer;list-style:none}
+.page-block-summary::-webkit-details-marker{display:none}
+.page-block-summary::before{content:'+';display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;color:var(--accent);font-weight:700;flex:none}
+.page-block-accordion[open] .page-block-summary::before{content:'−';background:var(--accent-soft)}
+.page-block-summary:hover{background:#f8faf9}
+.page-block-number{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.page-block-preview{min-width:0;overflow:hidden;color:var(--muted);text-overflow:ellipsis;white-space:nowrap}
+.page-block-body{padding:4px 16px 16px;border-top:1px solid var(--line)}
+.page-block-body .row:last-child{margin-bottom:0}
 
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:15px}
 th,td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:top}
