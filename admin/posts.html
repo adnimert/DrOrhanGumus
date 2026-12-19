@@ -6,18 +6,18 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
     <title>Yazılar | Yönetim paneli</title>
-    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/admin.css?v=bulk-publish-v1">
     <script src="../js/vendor/supabase.js" defer></script>
     <script src="../js/supabase-client.js" defer></script>
     <script src="../js/cms-core.js" defer></script>
     <script src="../js/admin/common.js?v=calendar-nav-v2" defer></script>
-    <script src="../js/admin/posts.js" defer></script>
+    <script src="../js/admin/posts.js?v=bulk-publish-v1" defer></script>
 </head>
 <body data-page="blog">
     <header class="admin-header"><nav data-admin-nav aria-label="Yönetim menüsü"></nav></header>
     <main class="admin-main">
         <section class="card" data-list-section>
-            <div class="toolbar"><h1 data-section-title>Yazılar</h1><div class="actions"><button class="btn btn-quiet" type="button" data-import>Sayfadaki mevcut yazıları içe aktar</button><button class="btn" type="button" data-new>Yeni yazı</button></div></div>
+            <div class="toolbar"><h1 data-section-title>Yazılar</h1><div class="actions"><button class="btn btn-publish-ready" type="button" data-open-bulk-publish disabled>Yayınlanmaya hazır içerikler <span data-draft-count>0</span></button><button class="btn btn-quiet" type="button" data-import>Sayfadaki mevcut yazıları içe aktar</button><button class="btn" type="button" data-new>Yeni yazı</button></div></div>
             <div class="table-wrap">
                 <table>
                     <thead><tr><th>Başlık</th><th>Durum</th><th>Güncelleme</th><th></th></tr></thead>
@@ -26,6 +26,14 @@
             </div>
             <p class="message" data-list-message></p>
         </section>
+
+        <dialog class="bulk-publish-dialog" data-bulk-dialog>
+            <div class="toolbar"><h2>Yayınlanmaya hazır içerikler</h2><button class="btn btn-quiet" type="button" data-close-bulk aria-label="Kapat">Kapat</button></div>
+            <div class="bulk-publish-toolbar"><div class="actions"><button class="btn btn-quiet" type="button" data-select-all>Tümünü seç</button><button class="btn btn-quiet" type="button" data-clear-all>Tümünü kaldır</button></div><span class="hint" data-selected-count>0 seçildi</span></div>
+            <div class="draft-list" data-draft-list></div>
+            <div class="actions"><button class="btn btn-quiet" type="button" data-cancel-bulk>Vazgeç</button><button class="btn btn-publish-ready" type="button" data-publish-selected disabled>Seçilenleri yayınla</button></div>
+            <p class="message" data-bulk-message role="status"></p>
+        </dialog>
 
         <section class="card" data-editor hidden>
             <h2 data-editor-title>Yeni yazı</h2>

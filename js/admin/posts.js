@@ -17,9 +17,21 @@ const message = document.querySelector('[data-message]');
 const deleteButton = document.querySelector('[data-delete]');
 const preview = document.querySelector('[data-preview]');
 const imageInput = document.getElementById('image');
+const bulkDialog = document.querySelector('[data-bulk-dialog]');
+const bulkOpenButton = document.querySelector('[data-open-bulk-publish]');
+const draftCount = document.querySelector('[data-draft-count]');
+const draftList = document.querySelector('[data-draft-list]');
+const selectedCount = document.querySelector('[data-selected-count]');
+const publishSelectedButton = document.querySelector('[data-publish-selected]');
+const bulkMessage = document.querySelector('[data-bulk-message]');
+const selectAllButton = document.querySelector('[data-select-all]');
+const clearAllButton = document.querySelector('[data-clear-all]');
 
 let currentId = null;
 let slugEdited = false;
+let drafts = [];
+let selectedDraftIds = new Set();
+let bulkMutationInFlight = false;
 
 function setMessage(node, text, kind) {
     node.className = 'message' + (kind ? ' ' + kind : '');
@@ -50,6 +62,74 @@ function formatDate(value) {
     return value ? new Date(value).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }) : '';
 }
 
+function updateBulkSelection() {
+    const count = selectedDraftIds.size;
+    selectedCount.textContent = `${count} seçildi`;
+    publishSelectedButton.disabled = !count || bulkMutationInFlight;
+}
+
+function renderDraftList() {
+    draftList.replaceChildren();
+    if (!drafts.length) {
+        draftList.append(el('p', { class: 'hint', text: 'Yayınlanmaya hazır taslak yok.' }));
+        updateBulkSelection();
+        return;
+    }
+    for (const post of drafts) {
+        const checkbox = el('input', { type: 'checkbox', value: post.id });
+        checkbox.checked = selectedDraftIds.has(post.id);
+        checkbox.addEventListener('change', () => {
+            if (checkbox.checked) selectedDraftIds.add(post.id);
+            else selectedDraftIds.delete(post.id);
+            updateBulkSelection();
+        });
+        draftList.append(el('label', { class: 'draft-option' },
+            checkbox,
+            el('span', {},
+                el('strong', { text: post.title }),
+                el('small', { text: `Son güncelleme: ${formatDate(post.updated_at)}` }))));
+    }
+    updateBulkSelection();
+}
+
+function openBulkDialog() {
+    if (!drafts.length) return;
+    selectedDraftIds = new Set();
+    setMessage(bulkMessage, '');
+    renderDraftList();
+    bulkDialog.showModal();
+}
+
+function closeBulkDialog() {
+    if (bulkDialog.open) bulkDialog.close();
+    selectedDraftIds = new Set();
+    setMessage(bulkMessage, '');
+}
+
+async function publishSelectedDrafts() {
+    const ids = [...selectedDraftIds];
+    if (!ids.length || bulkMutationInFlight) return;
+    bulkMutationInFlight = true;
+    publishSelectedButton.disabled = true;
+    selectAllButton.disabled = true;
+    clearAllButton.disabled = true;
+    setMessage(bulkMessage, 'İçerikler yayınlanıyor…');
+    const { error } = await db.from('posts')
+        .update({ status: 'published', published_at: new Date().toISOString() })
+        .in('id', ids);
+    bulkMutationInFlight = false;
+    selectAllButton.disabled = false;
+    clearAllButton.disabled = false;
+    if (error) {
+        setMessage(bulkMessage, 'Yayınlanamadı: ' + error.message, 'error');
+        updateBulkSelection();
+        return;
+    }
+    closeBulkDialog();
+    setMessage(listMessage, `${ids.length} içerik yayınlandı.`, 'ok');
+    await loadList();
+}
+
 async function loadList() {
     const { data, error } = await db.from('posts')
         .select('id, title, status, updated_at')
@@ -57,9 +137,15 @@ async function loadList() {
         .order('updated_at', { ascending: false });
     listBody.replaceChildren();
     if (error) {
+        drafts = [];
+        draftCount.textContent = '0';
+        bulkOpenButton.disabled = true;
         setMessage(listMessage, 'Yazılar yüklenemedi: ' + error.message, 'error');
         return;
     }
+    drafts = data.filter(post => post.status === 'draft');
+    draftCount.textContent = String(drafts.length);
+    bulkOpenButton.disabled = !drafts.length;
     setMessage(listMessage, data.length ? '' : 'Henüz yazı yok.');
     for (const post of data) {
         const published = post.status === 'published';
@@ -215,6 +301,22 @@ requireAdmin().then(session => {
     document.querySelector('[data-section-title]').textContent = SECTIONS[section].label;
     document.title = `${SECTIONS[section].label} | Yönetim paneli`;
     document.querySelector('[data-import]').hidden = !SECTIONS[section].source;
+    bulkOpenButton.addEventListener('click', openBulkDialog);
+    document.querySelector('[data-close-bulk]').addEventListener('click', closeBulkDialog);
+    document.querySelector('[data-cancel-bulk]').addEventListener('click', closeBulkDialog);
+    selectAllButton.addEventListener('click', () => {
+        selectedDraftIds = new Set(drafts.map(post => post.id));
+        renderDraftList();
+    });
+    clearAllButton.addEventListener('click', () => {
+        selectedDraftIds = new Set();
+        renderDraftList();
+    });
+    publishSelectedButton.addEventListener('click', publishSelectedDrafts);
+    bulkDialog.addEventListener('cancel', event => {
+        event.preventDefault();
+        closeBulkDialog();
+    });
     document.querySelector('[data-import]').addEventListener('click', importStaticPosts);
     document.querySelector('[data-new]').addEventListener('click', () => openEditor(null));
     document.querySelector('[data-cancel]').addEventListener('click', closeEditor);

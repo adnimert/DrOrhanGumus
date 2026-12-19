@@ -34,6 +34,9 @@ a{color:var(--accent)}
 .btn-quiet:hover{background:var(--accent-soft);box-shadow:none}
 .btn-danger{background:transparent;border-color:var(--danger);color:var(--danger)}
 .btn-danger:hover{background:#fbeceb;box-shadow:none}
+.btn-publish-ready{background:#a35d16;border-color:#a35d16;color:#fff}
+.btn-publish-ready:hover{background:#82480f;border-color:#82480f;box-shadow:0 2px 8px rgba(130,72,15,.25)}
+.btn-publish-ready:disabled{background:#d5b48e;border-color:#d5b48e;color:#fff}
 .toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap}
 .toolbar h1,.toolbar h2{margin:0}
 .appointment-filters{display:grid;grid-template-columns:minmax(180px,240px) 120px;gap:6px 10px;align-items:center}
@@ -56,6 +59,16 @@ a{color:var(--accent)}
 .badge.done{background:#eef1f0;border-color:#d2dbd7;color:var(--ink)}
 .badge.cancelled{background:#fbeceb;border-color:#ebc8c5;color:var(--danger)}
 dialog:not([open]){display:none}
+.bulk-publish-dialog{width:min(680px,calc(100vw - 32px));border:1px solid var(--line);border-radius:var(--radius);padding:28px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(16,40,32,.22)}
+.bulk-publish-dialog::backdrop{background:rgba(16,40,32,.45)}
+.bulk-publish-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.draft-list{display:grid;gap:8px;max-height:min(52vh,460px);overflow:auto;margin-bottom:20px}
+.draft-option{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fbfdfc;cursor:pointer}
+.draft-option:hover{border-color:var(--accent);background:var(--accent-soft)}
+.draft-option input{width:auto;margin-top:4px;accent-color:var(--accent)}
+.draft-option span{display:grid;gap:2px;min-width:0}
+.draft-option strong{overflow-wrap:anywhere}
+.draft-option small{color:var(--muted)}
 
 .row{margin-bottom:18px}
 label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
@@ -90,6 +103,7 @@ label.inline{display:inline;font-weight:400}
 input[type=range],input[type=checkbox]{width:auto;box-shadow:none}
 input[type=range]{width:100%;padding:0}
 @media(max-width:700px){.img-card{grid-template-columns:1fr}.card{padding:20px}}
+@media(max-width:700px){.bulk-publish-dialog{padding:20px}.bulk-publish-toolbar{align-items:flex-start;flex-direction:column}.bulk-publish-toolbar .actions{width:100%}}
 @media(max-width:700px){.appointment-filters{grid-template-columns:1fr}.appointment-filters input,.appointment-filters select{grid-row:auto}.appointment-editor{padding:20px}.appointment-person{align-items:flex-start;flex-direction:column}}
 .nav-parent{display:flex;align-items:center;gap:2px}.nav-parent>a{flex:1}
 .nav-toggle{flex:none;width:34px;height:34px;border:0;border-radius:8px;background:transparent;cursor:pointer;position:relative}
