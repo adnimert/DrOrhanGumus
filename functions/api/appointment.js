@@ -107,7 +107,8 @@ export async function onRequestPost({ request, env }) {
         }
     } catch (error) {
         console.error('appointment_persistence_failed', stage, error instanceof Error ? error.message : error);
-        return json(502, { error: stage });
+        const statusMatch = error instanceof Error ? error.message.match(/^[a-z]+:(\d+)$/) : null;
+        return json(502, { error: stage, ...(statusMatch ? { code: Number(statusMatch[1]) } : {}) });
     }
 
     await notify(env, url.origin);
