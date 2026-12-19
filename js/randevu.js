@@ -14,6 +14,7 @@ const currentWhatsappNumber = () => String(window.cmsContent?.['site.whatsapp'] 
 const ERRORS = {
     rate: 'Kısa süre önce bir talep gönderdiniz. Lütfen biraz bekleyin veya WhatsApp ile yazın.',
     config: 'Randevu sistemi şu anda yapılandırılamıyor. Lütfen WhatsApp ile yazın.',
+    count: 'Randevu sistemi şu anda yoğun. Lütfen birkaç dakika sonra tekrar deneyin veya WhatsApp ile yazın.',
     origin: 'Randevu formu yalnızca sitenin canlı adresinden gönderilebilir.',
     store: 'Randevu talebi sunucuya ulaştı ancak kaydedilemedi. Lütfen tekrar deneyin veya WhatsApp ile yazın.',
     default: 'Talebiniz gönderilemedi. Lütfen daha sonra tekrar deneyin veya WhatsApp ile yazın.'

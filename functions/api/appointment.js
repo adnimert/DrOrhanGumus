@@ -16,7 +16,7 @@ const supabaseHeaders = key => ({
 
 async function countRecent(base, key, filter, limit) {
     const response = await fetch(`${base}/rest/v1/appointments?select=id&${filter}&limit=${limit}`, { headers: supabaseHeaders(key) });
-    if (!response.ok) throw new Error('count');
+    if (!response.ok) throw new Error(`count:${response.status}`);
     return (await response.json()).length;
 }
 
@@ -81,11 +81,13 @@ export async function onRequestPost({ request, env }) {
     if (!topic) return json(400, { error: 'topic' });
     if (data.consent !== true || !/^v\d{1,3}$/.test(consentVersion)) return json(400, { error: 'consent' });
 
+    let stage = 'count';
     try {
         const since = encodeURIComponent(new Date(Date.now() - 10 * 60 * 1000).toISOString());
         if (await countRecent(base, key, `phone=eq.${encodeURIComponent(phone)}&created_at=gte.${since}`, 1) > 0) return json(429, { error: 'rate' });
         if (await countRecent(base, key, `created_at=gte.${since}`, 31) > 30) return json(429, { error: 'rate' });
 
+        stage = 'store';
         const response = await fetch(`${base}/rest/v1/appointments`, {
             method: 'POST',
             headers: { ...supabaseHeaders(key), Prefer: 'return=minimal' },
@@ -98,9 +100,13 @@ export async function onRequestPost({ request, env }) {
                 consent_version: consentVersion
             })
         });
-        if (!response.ok) return json(502, { error: 'store' });
-    } catch {
-        return json(502, { error: 'store' });
+        if (!response.ok) {
+            console.error('appointment_insert_failed', response.status);
+            return json(502, { error: 'store' });
+        }
+    } catch (error) {
+        console.error('appointment_persistence_failed', stage, error instanceof Error ? error.message : error);
+        return json(502, { error: stage });
     }
 
     await notify(env, url.origin);
