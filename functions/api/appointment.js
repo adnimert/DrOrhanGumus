@@ -101,7 +101,8 @@ export async function onRequestPost({ request, env }) {
             })
         });
         if (!response.ok) {
-            console.error('appointment_insert_failed', response.status);
+            const details = (await response.text()).slice(0, 500);
+            console.error('appointment_insert_failed', { status: response.status, details });
             return json(502, { error: 'store' });
         }
     } catch (error) {
