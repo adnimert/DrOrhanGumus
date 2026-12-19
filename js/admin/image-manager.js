@@ -24,6 +24,17 @@ async function resizeImage(file) {
     return { blob, portrait };
 }
 
+async function uploadCmsImage(file, folder = 'content-items') {
+    const { blob } = await resizeImage(file);
+    const extension = blob.type === 'image/webp' ? 'webp' : 'jpg';
+    const path = `${folder}/${Date.now()}-${crypto.randomUUID()}.${extension}`;
+    const { error } = await db.storage.from(IMAGE_BUCKET).upload(path, blob, { contentType: blob.type });
+    if (error) throw error;
+    return db.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+window.uploadCmsImage = uploadCmsImage;
+
 function imageStoragePath(url) {
     const marker = `/object/public/${IMAGE_BUCKET}/`;
     const at = url.indexOf(marker);

@@ -69,7 +69,7 @@
                 const value = map[b.key];
                 if (Array.isArray(value)) {
                     b.container.replaceChildren(...value.map((item, index) => {
-                        const node = b.template.cloneNode(true);
+                        const node = (b.originals[index] ?? b.template).cloneNode(true);
                         CMS.fillItem(node, item ?? {}, index);
                         return node;
                     }));

@@ -59,6 +59,7 @@ tbody tr:last-child td{border-bottom:0}
 .badge{display:inline-block;padding:2px 11px;border-radius:99px;font-size:13px;font-weight:600;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
 .badge.live{background:var(--accent-soft);border-color:#bcd9ca;color:var(--accent-dark)}
 .preview{max-width:240px;max-height:160px;border-radius:10px;display:block;margin-top:8px}
+.image-field-preview{display:block;width:min(100%,320px);aspect-ratio:1.75;object-fit:cover;border-radius:10px;background:var(--bg);margin-top:10px}
 .login-box{max-width:400px;margin:12vh auto;padding:32px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 [hidden]{display:none!important}
 

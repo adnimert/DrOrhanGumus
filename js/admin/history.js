@@ -27,7 +27,7 @@ async function load() {
     const { data, error } = await db.from('content_history')
         .select('*')
         .order('changed_at', { ascending: false })
-        .limit(100);
+        .limit(10);
     listBody.replaceChildren();
     if (error) return setMessage('Geçmiş yüklenemedi: ' + error.message, 'error');
     if (!data.length) return setMessage('Henüz değişiklik yok.');

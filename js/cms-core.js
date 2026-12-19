@@ -124,7 +124,7 @@ const CMS = (() => {
     // Liste öğesindeki düzenlenebilir alanlar: [{ name, label, type }]
     function itemFields(item) {
         const fields = [];
-        for (const el of withRoot(item, '[data-cms-field],[data-cms-field-href]')) {
+        for (const el of withRoot(item, '[data-cms-field],[data-cms-field-href],[data-cms-field-image],[data-cms-field-alt]')) {
             if (el.dataset.cmsField) {
                 fields.push({
                     name: el.dataset.cmsField,
@@ -139,23 +139,39 @@ const CMS = (() => {
                     type: 'url'
                 });
             }
+            if (el.dataset.cmsFieldImage) {
+                fields.push({
+                    name: el.dataset.cmsFieldImage,
+                    label: el.dataset.cmsImageLabel || 'Görsel',
+                    type: 'image'
+                });
+            }
+            if (el.dataset.cmsFieldAlt) {
+                fields.push({
+                    name: el.dataset.cmsFieldAlt,
+                    label: el.dataset.cmsAltLabel || 'Görsel alt metni',
+                    type: 'text'
+                });
+            }
         }
         return fields;
     }
 
     function readItem(item) {
         const data = {};
-        for (const el of withRoot(item, '[data-cms-field],[data-cms-field-href]')) {
+        for (const el of withRoot(item, '[data-cms-field],[data-cms-field-href],[data-cms-field-image],[data-cms-field-alt]')) {
             if (el.dataset.cmsField) {
                 data[el.dataset.cmsField] = el.dataset.cmsFieldType === 'paragraphs' ? getParagraphs(el) : getText(el);
             }
             if (el.dataset.cmsFieldHref) data[el.dataset.cmsFieldHref] = el.getAttribute('href') ?? '';
+            if (el.dataset.cmsFieldImage) data[el.dataset.cmsFieldImage] = el.getAttribute('src') ?? '';
+            if (el.dataset.cmsFieldAlt) data[el.dataset.cmsFieldAlt] = el.getAttribute('alt') ?? '';
         }
         return data;
     }
 
     function fillItem(item, data, index) {
-        for (const el of withRoot(item, '[data-cms-field],[data-cms-field-href]')) {
+        for (const el of withRoot(item, '[data-cms-field],[data-cms-field-href],[data-cms-field-image],[data-cms-field-alt]')) {
             const text = data[el.dataset.cmsField];
             if (el.dataset.cmsField && typeof text === 'string') {
                 if (el.dataset.cmsFieldType === 'paragraphs') setParagraphs(el, text);
@@ -163,6 +179,13 @@ const CMS = (() => {
             }
             const href = safeUrl(data[el.dataset.cmsFieldHref]);
             if (el.dataset.cmsFieldHref && href) el.setAttribute('href', href);
+            if (el.dataset.cmsFieldImage && Object.prototype.hasOwnProperty.call(data, el.dataset.cmsFieldImage)) {
+                const image = safeUrl(data[el.dataset.cmsFieldImage]);
+                const fallback = safeUrl(el.dataset.cmsImageFallback);
+                if (image || fallback) el.setAttribute('src', image || fallback);
+                else el.removeAttribute('src');
+            }
+            if (el.dataset.cmsFieldAlt && typeof data[el.dataset.cmsFieldAlt] === 'string') el.setAttribute('alt', data[el.dataset.cmsFieldAlt]);
         }
         for (const el of withRoot(item, '[data-cms-index]')) {
             el.textContent = String(index + 1).padStart(2, '0');

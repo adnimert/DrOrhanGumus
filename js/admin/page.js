@@ -81,6 +81,57 @@ function textControl(field, getValue, setValue) {
         ...(field.kind === 'url' ? [el('p', { class: 'hint', text: 'https://…, mailto:…, tel:… veya sitedeki bir sayfa (örn. contact.html).' })] : []));
 }
 
+function imageControl(field, getValue, setValue) {
+    const id = `f-${Math.random().toString(36).slice(2)}`;
+    const input = el('input', { id, type: 'text', placeholder: 'https://… veya images/…' });
+    const fileInput = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
+    const preview = el('img', { class: 'image-field-preview', alt: '' });
+    const message = el('p', { class: 'hint', role: 'status' });
+
+    const render = value => {
+        input.value = value ?? '';
+        preview.hidden = !value;
+        if (value) preview.src = value;
+    };
+    render(getValue());
+    input.addEventListener('input', () => {
+        setValue(input.value.trim());
+        render(input.value.trim());
+    });
+    fileInput.addEventListener('change', async () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        if (typeof window.uploadCmsImage !== 'function') {
+            message.textContent = 'Görsel yükleme aracı hazır değil.';
+            return;
+        }
+        fileInput.disabled = true;
+        message.textContent = 'Görsel yükleniyor…';
+        try {
+            const url = await window.uploadCmsImage(file);
+            setValue(url);
+            render(url);
+            message.textContent = 'Görsel yüklendi. Kaydetmeyi unutmayın.';
+        } catch (error) {
+            message.textContent = 'Görsel yüklenemedi: ' + (error.message ?? error);
+        } finally {
+            fileInput.disabled = false;
+            fileInput.value = '';
+        }
+    });
+    return el('div', { class: 'row' },
+        el('label', { for: id, text: field.label }),
+        input,
+        fileInput,
+        preview,
+        message,
+        el('p', { class: 'hint', text: 'Dosya yükleyebilir veya mevcut bir görsel adresi girebilirsiniz.' }));
+}
+
+function fieldControl(field, getValue, setValue) {
+    return field.kind === 'image' ? imageControl(field, getValue, setValue) : textControl(field, getValue, setValue);
+}
+
 function listControl(field, values) {
     const host = el('div', { class: 'row' });
 
@@ -96,7 +147,7 @@ function listControl(field, values) {
             };
             host.append(el('div', { class: 'card list-item' },
                 el('p', { class: 'hint', text: `${field.itemLabel} ${index + 1}` }),
-                ...field.fields.map(sub => textControl(sub, () => item[sub.name], value => { item[sub.name] = value; })),
+                ...field.fields.map(sub => fieldControl(sub, () => item[sub.name], value => { item[sub.name] = value; })),
                 el('div', { class: 'actions' },
                     el('button', { type: 'button', class: 'btn btn-quiet', text: 'Yukarı', ...(index === 0 ? { disabled: '' } : {}), onclick: () => move(-1) }),
                     el('button', { type: 'button', class: 'btn btn-quiet', text: 'Aşağı', ...(index === items.length - 1 ? { disabled: '' } : {}), onclick: () => move(1) }),
@@ -119,7 +170,15 @@ function listControl(field, values) {
 function sectionCard(section) {
     const values = {};
     const reset = () => {
-        for (const field of section.fields) values[field.key] = clone(stored[field.key] ?? field.default);
+        for (const field of section.fields) {
+            const value = clone(stored[field.key] ?? field.default);
+            if (field.kind === 'list' && Array.isArray(value)) {
+                value.forEach((item, index) => field.fields.forEach(sub => {
+                    if (!(sub.name in item)) item[sub.name] = field.default[index]?.[sub.name] ?? '';
+                }));
+            }
+            values[field.key] = value;
+        }
     };
     reset();
 
@@ -129,7 +188,7 @@ function sectionCard(section) {
     const renderFields = () => {
         body.replaceChildren(...section.fields.map(field => field.kind === 'list'
             ? listControl(field, values)
-            : textControl(field, () => values[field.key], value => { values[field.key] = value; })));
+            : fieldControl(field, () => values[field.key], value => { values[field.key] = value; })));
     };
     renderFields();
 
