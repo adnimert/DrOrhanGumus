@@ -70,6 +70,10 @@ const whatsappUrl = 'https://wa.me/905441878780?text=' + encodeURIComponent('Mer
 const rawPage = location.pathname.replace(/\/+$/, '').split('/').pop() || 'index.html';
 const currentPage = rawPage.includes('.') ? rawPage : `${rawPage}.html`;
 const renderNavigation = list => list.map(([url, label]) => `<li><a href="${url}"${url === currentPage || (url === 'services.html' && currentPage.startsWith('tedavi-')) ? ' aria-current="page"' : ''}>${label}</a></li>`).join('');
+if (typeof CMS !== 'undefined' && typeof CMS.normalizeHeading === 'function') {
+    const titleParts = document.title.split(' | ');
+    document.title = `${CMS.normalizeHeading(titleParts[0])}${titleParts.length > 1 ? ` | ${titleParts.slice(1).join(' | ')}` : ''}`;
+}
 const navigation = renderNavigation(pages);
 const desktopNavigation = navigation;
 
@@ -159,11 +163,11 @@ document.querySelector('[data-print]')?.addEventListener('click', () => window.p
 // Sayfa sonu iletişim bandı ve tedavi sayfalarında diğer uygulamalar.
 const treatmentPages = [
     ['tedavi-hacamat.html', 'Hacamat'],
-    ['tedavi-suluk.html', 'Sülük Tedavisi'],
+    ['tedavi-suluk.html', 'Sülük tedavisi'],
     ['tedavi-akupunktur.html', 'Akupunktur'],
     ['tedavi-prp.html', 'PRP'],
-    ['tedavi-iv.html', 'IV Terapiler'],
-    ['tedavi-ozon.html', 'Ozon Uygulamaları']
+    ['tedavi-iv.html', 'IV terapiler'],
+    ['tedavi-ozon.html', 'Ozon uygulamaları']
 ];
 const footerHost = document.querySelector('[data-site-footer]');
 if (footerHost && currentPage.startsWith('tedavi-')) {

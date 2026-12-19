@@ -29,7 +29,7 @@
 
         const content = make('div');
         if (post.category) content.append(make('p', { class: 'eyebrow', text: post.category.toLocaleUpperCase('tr') }));
-        content.append(make('h2', { text: post.title }));
+        content.append(make('h2', { text: typeof CMS.normalizeHeading === 'function' ? CMS.normalizeHeading(post.title) : post.title }));
         if (post.excerpt) content.append(make('p', { text: post.excerpt }));
         const blocks = CMS.renderBlocks(post.body);
         const source = post.source_url?.startsWith('https://')

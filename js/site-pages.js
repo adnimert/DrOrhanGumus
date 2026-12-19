@@ -17,7 +17,7 @@
     const addText = (tag, text, className) => {
         const node = document.createElement(tag);
         if (className) node.className = className;
-        node.textContent = text || '';
+        node.textContent = /^H[1-3]$/.test(tag) && typeof CMS.normalizeHeading === 'function' ? CMS.normalizeHeading(text || '') : text || '';
         return node;
     };
 
@@ -117,8 +117,9 @@
         const page = pages.find(item => item.slug === slug && item.status === 'published');
         if (!page) return renderNotFound();
 
-        if (titleHost) titleHost.textContent = page.title;
-        document.title = `${page.title} | Dr. Orhan Gümüş`;
+        const pageTitle = typeof CMS.normalizeHeading === 'function' ? CMS.normalizeHeading(page.title) : page.title;
+        if (titleHost) titleHost.textContent = pageTitle;
+        document.title = `${pageTitle} | Dr. Orhan Gümüş`;
         const description = document.querySelector('meta[name="description"]');
         if (description && page.description) description.setAttribute('content', page.description);
 

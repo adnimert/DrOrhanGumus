@@ -15,7 +15,7 @@ function readData() {
 
     const tests = items('testler.items').map((item, index) => ({
         id: `t${index}`,
-        title: textOf(item, 'title'),
+        title: typeof CMS.normalizeHeading === 'function' ? CMS.normalizeHeading(textOf(item, 'title')) : textOf(item, 'title'),
         minutes: textOf(item, 'minutes'),
         summary: textOf(item, 'summary'),
         questions: [...(field(item, 'questions')?.children ?? [])].map(el => el.textContent.trim()).filter(Boolean),
@@ -25,7 +25,7 @@ function readData() {
     const scale = items('testler.scale').map(item => textOf(item, 'label')).filter(Boolean);
     const bands = items('testler.bands').map(item => ({
         max: Number(textOf(item, 'max')),
-        title: textOf(item, 'title'),
+        title: typeof CMS.normalizeHeading === 'function' ? CMS.normalizeHeading(textOf(item, 'title')) : textOf(item, 'title'),
         text: textOf(item, 'text')
     })).filter(band => Number.isFinite(band.max) && band.title).sort((a, b) => a.max - b.max);
 
@@ -83,7 +83,7 @@ function startQuiz(test, answerScale, bands) {
         quizHost.innerHTML = `
             <div class="quiz-result">
                 <p class="eyebrow">SONUÇ</p>
-                <h2>${esc(test.title)}: ${esc(band.title)}</h2>
+                <h2>${esc(test.title)}: ${esc(typeof CMS.normalizeHeading === 'function' ? CMS.normalizeHeading(band.title) : band.title)}</h2>
                 <p>${esc(band.text)}</p>
                 ${links.length ? `<h3>Size uygun okumalar</h3><ul>${links.map(([label, url]) => `<li><a class="text-link" href="${esc(url)}">${esc(label)}</a></li>`).join('')}</ul>` : ''}
                 <p class="notice">Bu sonuç tanı değildir; hekim görüşmesinin yerini tutmaz. Ani başlayan şiddetli yakınmalar, nefes darlığı, göğüs ağrısı veya bilinç değişikliğinde 112'yi arayın.</p>

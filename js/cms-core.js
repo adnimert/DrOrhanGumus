@@ -10,12 +10,21 @@ const CMS = (() => {
     };
 
     const paragraphsOf = text => String(text).split(/\n{2,}/).map(part => part.trim()).filter(Boolean);
+    const headingCorrections = Object.freeze({
+        'Sık Sorulan Sorular': 'Sık sorulan sorular',
+        'Sülük Tedavisi': 'Sülük tedavisi',
+        'IV Terapiler': 'IV terapiler',
+        'Ozon Uygulamaları': 'Ozon uygulamaları',
+        'İyi Beslenmenin Küçük Adımları': 'İyi beslenmenin küçük adımları'
+    });
+    const normalizeHeading = value => headingCorrections[String(value).trim()] ?? value;
 
     const textNodeOf = el => [...el.childNodes].find(node => node.nodeType === 3 && node.data.trim());
 
     const getText = el => (textNodeOf(el)?.data ?? el.textContent).trim();
 
     function setText(el, value) {
+        if (/^H[1-3]$/.test(el.tagName)) value = normalizeHeading(value);
         const node = textNodeOf(el);
         if (!node) {
             el.textContent = value;
@@ -160,5 +169,7 @@ const CMS = (() => {
         }
     }
 
-    return { safeUrl, paragraphsOf, getText, setText, getParagraphs, setParagraphs, renderBlocks, getLines, setLines, itemFields, readItem, fillItem };
+    document.querySelectorAll('h1,h2,h3').forEach(el => setText(el, getText(el)));
+
+    return { safeUrl, paragraphsOf, getText, setText, normalizeHeading, getParagraphs, setParagraphs, renderBlocks, getLines, setLines, itemFields, readItem, fillItem };
 })();
