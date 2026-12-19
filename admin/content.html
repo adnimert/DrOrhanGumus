@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Dinamik içerikler | Yönetim paneli</title>
+    <link rel="stylesheet" href="../css/admin.css?v=dynamic-content-v1">
+    <script src="../js/vendor/supabase.js" defer></script>
+    <script src="../js/supabase-client.js" defer></script>
+    <script src="../js/admin/common.js?v=dynamic-content-v2" defer></script>
+    <script src="../js/admin/site-pages.js?v=dynamic-content-v1" defer></script>
+</head>
+<body data-page="content" data-content-source="content-items">
+    <header class="admin-header"><nav data-admin-nav aria-label="Yönetim menüsü"></nav></header>
+    <main class="admin-main">
+        <div class="toolbar">
+            <h1>Dinamik içerikler</h1>
+            <button type="button" class="btn btn-add-content" data-new-page disabled>+ Yeni içerik oluştur</button>
+        </div>
+        <p class="message" data-pages-message role="status"></p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>İçerik</th><th>Tür</th><th>Durum</th><th>Blok</th><th>İşlem</th></tr></thead>
+                <tbody data-page-list></tbody>
+            </table>
+        </div>
+        <section class="card" data-page-editor hidden>
+            <div class="toolbar">
+                <h2 data-page-editor-title>İçerik düzenle</h2>
+                <a class="btn btn-quiet" data-page-preview target="_blank" rel="noopener" hidden>Önizleme</a>
+            </div>
+            <form data-page-form>
+                <div class="row"><label for="content-kind">İçerik türü</label><select id="content-kind" name="kind"><option value="page">Sayfa</option><option value="service">Tedavi</option></select></div>
+                <div class="row"><label for="content-title">Başlık</label><input id="content-title" name="title" maxlength="200" required></div>
+                <div class="row"><label for="content-slug">Adres (slug)</label><input id="content-slug" name="slug" maxlength="100" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required><p class="hint">Örnek: yeni-tedavi. Public adres /sayfa.html?slug=yeni-tedavi şeklindedir.</p></div>
+                <div class="row"><label for="content-description">Kısa ve SEO açıklaması</label><textarea id="content-description" name="description" class="short" maxlength="300"></textarea></div>
+                <div class="row"><label for="content-status">Yayın durumu</label><select id="content-status" name="status"><option value="draft">Taslak</option><option value="published">Yayında</option></select></div>
+                <div class="row"><label for="content-nav-label">Menü etiketi</label><input id="content-nav-label" name="navLabel" maxlength="100"></div>
+                <div class="row"><label for="content-sort-order">Sıra</label><input id="content-sort-order" name="sortOrder" type="number" min="0" step="1" value="0"></div>
+                <div class="row"><label><input name="navVisible" type="checkbox" checked> Menüde göster</label></div>
+                <div class="row page-blocks-field"><label>İçerik blokları</label><div class="page-blocks-toolbar"><p class="hint">Blokları başlıklarına tıklayarak açıp düzenleyebilirsiniz.</p><button type="button" class="btn btn-add-content" data-add-block>+ Yeni içerik bloğu ekle</button></div><div data-block-list></div></div>
+                <div class="actions">
+                    <button type="submit" class="btn">Kaydet</button>
+                    <button type="button" class="btn btn-danger" data-delete-page>Sil</button>
+                    <button type="button" class="btn btn-quiet" data-close-editor>İptal</button>
+                </div>
+                <p class="message" data-editor-message role="status"></p>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

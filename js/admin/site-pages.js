@@ -7,12 +7,15 @@ const preview = document.querySelector('[data-page-preview]');
 const blockList = document.querySelector('[data-block-list]');
 const editorMessage = document.querySelector('[data-editor-message]');
 const newPageButton = document.querySelector('[data-new-page]');
+const requestedSlug = new URLSearchParams(location.search).get('slug')?.trim().toLowerCase();
 
 let pages = [];
 let currentId = null;
 let currentBlocks = [];
 let pageLoadInFlight = false;
 let mutationInFlight = false;
+const dynamicContentMode = document.body.dataset.contentSource === 'content-items';
+let contentLoadFailed = false;
 
 const saveButton = form.querySelector('button[type="submit"]');
 const deleteButton = document.querySelector('[data-delete-page]');
@@ -26,6 +29,14 @@ function setMutationBusy(busy) {
 function setMessage(node, text, kind) {
     node.className = 'message' + (kind ? ' ' + kind : '');
     node.textContent = text;
+}
+
+function normalizeContentItem(item) {
+    return {
+        ...item,
+        description: item.excerpt || item.seo_description || '',
+        blocks: Array.isArray(item.body) ? item.body : []
+    };
 }
 
 function slugify(text) {
@@ -52,6 +63,26 @@ async function loadPages() {
     if (pageLoadInFlight) return;
     pageLoadInFlight = true;
     try {
+        if (dynamicContentMode) {
+            const { data, error } = await db.from('content_items')
+                .select('id, kind, slug, title, excerpt, status, body, nav_label, nav_visible, sort_order, seo_title, seo_description, published_at')
+                .order('kind')
+                .order('sort_order')
+                .order('title');
+            if (error) {
+                contentLoadFailed = true;
+                setMessage(listMessage, 'Dinamik içerikler yüklenemedi. Önce migration uygulanmalı: ' + error.message, 'error');
+                return;
+            }
+            pages = (data || []).map(normalizeContentItem);
+            renderList();
+            if (requestedSlug) {
+                const requestedPage = pages.find(item => item.slug === requestedSlug);
+                if (requestedPage) openPage(requestedPage.id);
+                else setMessage(listMessage, 'İstenen dinamik içerik bulunamadı.', 'error');
+            }
+            return;
+        }
         const { data, error } = await db.from('site_content').select('value').eq('key', 'cms.pages').maybeSingle();
         if (error) {
             setMessage(listMessage, 'Sayfalar yüklenemedi: ' + error.message, 'error');
@@ -74,10 +105,11 @@ function renderList() {
     pages.forEach(page => {
         const row = document.createElement('tr');
         const title = el('td', {}, el('strong', { text: page.title }), el('div', { class: 'hint', text: `/sayfa.html?slug=${page.slug}` }));
+        const kind = el('td', { text: page.kind === 'service' ? 'Tedavi' : 'Sayfa' });
         const status = el('td', {}, el('span', { class: 'badge' + (page.status === 'published' ? ' live' : ''), text: page.status === 'published' ? 'Yayında' : 'Taslak' }));
         const blocks = el('td', { text: String(page.blocks?.length || 0) });
         const actions = el('td', {}, el('button', { type: 'button', class: 'btn btn-quiet', text: 'Düzenle', onclick: () => openPage(page.id) }));
-        row.append(title, status, blocks, actions);
+        row.append(title, kind, status, blocks, actions);
         listBody.append(row);
     });
 }
@@ -183,8 +215,12 @@ function openPage(id) {
     form.reset();
     form.elements.title.value = page.title;
     form.elements.slug.value = page.slug;
+    if (form.elements.kind) form.elements.kind.value = page.kind || 'page';
     form.elements.description.value = page.description || '';
     form.elements.status.value = page.status || 'draft';
+    if (form.elements.navLabel) form.elements.navLabel.value = page.nav_label || '';
+    if (form.elements.navVisible) form.elements.navVisible.checked = page.nav_visible !== false;
+    if (form.elements.sortOrder) form.elements.sortOrder.value = String(page.sort_order || 0);
     currentBlocks = JSON.parse(JSON.stringify(page.blocks || []));
     editorTitle.textContent = 'Sayfayı düzenle';
     preview.href = `../sayfa.html?slug=${encodeURIComponent(page.slug)}`;
@@ -197,7 +233,9 @@ function openPage(id) {
 function openNewPage() {
     currentId = null;
     form.reset();
+    if (form.elements.kind) form.elements.kind.value = 'page';
     form.elements.status.value = 'draft';
+    if (form.elements.navVisible) form.elements.navVisible.checked = true;
     currentBlocks = [];
     editorTitle.textContent = 'Yeni sayfa';
     preview.hidden = true;
@@ -211,6 +249,7 @@ async function savePages(event) {
     if (mutationInFlight) return;
     const title = form.elements.title.value.trim();
     const slug = form.elements.slug.value.trim().toLowerCase();
+    const kind = form.elements.kind?.value || 'page';
     if (!title || !slug) return;
     if (pages.some(page => page.slug === slug && page.id !== currentId)) {
         setMessage(editorMessage, 'Bu sayfa adresi zaten kullanılıyor.', 'error');
@@ -219,12 +258,41 @@ async function savePages(event) {
     setMutationBusy(true);
     try {
         const id = currentId || crypto.randomUUID();
+        const description = form.elements.description.value.trim();
+        const status = form.elements.status.value;
+        if (dynamicContentMode) {
+            const { data, error } = await db.from('content_items').upsert({
+                id,
+                kind,
+                title,
+                slug,
+                excerpt: description || null,
+                status,
+                body: currentBlocks,
+                nav_label: form.elements.navLabel?.value.trim() || title,
+                nav_visible: form.elements.navVisible?.checked !== false,
+                sort_order: Number(form.elements.sortOrder?.value || 0),
+                seo_title: title,
+                seo_description: description || null,
+                published_at: status === 'published' ? new Date().toISOString() : null
+            }, { onConflict: 'id' }).select('id, kind, slug, title, excerpt, status, body, nav_label, nav_visible, sort_order, seo_title, seo_description, published_at').single();
+            if (error) {
+                setMessage(editorMessage, 'Kaydedilemedi: ' + error.message, 'error');
+                return;
+            }
+            const savedPage = normalizeContentItem(data);
+            pages = currentId ? pages.map(item => item.id === currentId ? savedPage : item) : [...pages, savedPage];
+            currentId = id;
+            renderList();
+            setMessage(editorMessage, 'Dinamik içerik kaydedildi.', 'ok');
+            return;
+        }
         const page = {
             id,
             title,
             slug,
-            description: form.elements.description.value.trim(),
-            status: form.elements.status.value,
+            description,
+            status,
             blocks: currentBlocks,
             updatedAt: new Date().toISOString()
         };
@@ -251,6 +319,18 @@ async function deletePage() {
     if (!page || !confirm(`"${page.title}" sayfası silinsin mi?`)) return;
     setMutationBusy(true);
     try {
+        if (dynamicContentMode) {
+            const { error } = await db.from('content_items').delete().eq('id', currentId);
+            if (error) {
+                setMessage(editorMessage, 'Silinemedi: ' + error.message, 'error');
+                return;
+            }
+            pages = pages.filter(item => item.id !== currentId);
+            editor.hidden = true;
+            currentId = null;
+            renderList();
+            return;
+        }
         const next = pages.filter(item => item.id !== currentId);
         const { error } = await db.from('site_content').upsert({ key: 'cms.pages', value: next }, { onConflict: 'key' });
         if (error) {
@@ -268,7 +348,12 @@ async function deletePage() {
 
 requireAdmin().then(session => {
     if (!session) return;
-    loadPages();
+    loadPages().then(() => {
+        if (!contentLoadFailed) {
+            newPageButton.disabled = false;
+            document.body.dataset.pagesReady = 'true';
+        }
+    });
     document.querySelector('[data-new-page]').addEventListener('click', openNewPage);
     document.querySelector('[data-add-block]').addEventListener('click', () => {
         currentBlocks.push(blockDefaults('paragraph'));
@@ -283,6 +368,4 @@ requireAdmin().then(session => {
     form.elements.slug.addEventListener('input', () => {
         form.elements.slug.value = slugify(form.elements.slug.value);
     });
-    newPageButton.disabled = false;
-    document.body.dataset.pagesReady = 'true';
 });

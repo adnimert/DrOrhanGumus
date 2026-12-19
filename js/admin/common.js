@@ -35,6 +35,7 @@ const ADMIN_NAV = [
     { label: 'Randevu takvimi', href: 'appointment-calendar.html', id: 'appointment-calendar' },
     { label: 'Değişiklik geçmişi', href: 'history.html', id: 'history' },
     { group: 'Sayfalar' },
+    { label: 'Dinamik içerikler', href: 'content.html', id: 'content' },
     { label: 'Tüm sayfalar', href: 'pages.html', id: 'pages' },
     { label: 'Ana sayfa', href: 'page.html?p=home', id: 'home' },
     { label: 'Hakkımda', href: 'page.html?p=about', id: 'about' },
@@ -59,22 +60,24 @@ const ADMIN_NAV = [
     { label: 'Temalar', href: 'themes.html', id: 'themes' }
 ];
 
-function renderAdminNav() {
+function renderAdminNav(navItems = ADMIN_NAV) {
     const host = document.querySelector('[data-admin-nav]');
     if (!host) return;
+    host.replaceChildren();
     const body = document.body.dataset.page;
+    const currentSlug = new URLSearchParams(location.search).get('slug');
     const current = body === 'page'
         ? new URLSearchParams(location.search).get('p')
         : body === 'blog' ? (new URLSearchParams(location.search).get('s') ?? 'blog') : body;
-    const link = item => el('a', { href: item.href, text: item.label, ...(item.child ? { class: 'nav-child' } : {}), ...(item.id === current ? { 'aria-current': 'page' } : {}) });
+    const link = item => el('a', { href: item.href, text: item.label, ...(item.child ? { class: 'nav-child' } : {}), ...((item.id === current || item.slug === currentSlug) ? { 'aria-current': 'page' } : {}) });
     const items = [];
-    for (let i = 0; i < ADMIN_NAV.length; i++) {
-        const item = ADMIN_NAV[i];
+    for (let i = 0; i < navItems.length; i++) {
+        const item = navItems[i];
         if (item.group) items.push(el('li', { class: 'nav-group', text: item.group }));
         else if (item.soon) items.push(el('li', {}, el('span', { class: 'nav-soon', text: item.label }, el('small', { text: 'Yakında' }))));
         else if (item.parent) {
             const children = [];
-            while (ADMIN_NAV[i + 1]?.child) children.push(ADMIN_NAV[++i]);
+            while (navItems[i + 1]?.child) children.push(navItems[++i]);
             const open = item.id === current || children.some(child => child.id === current);
             const sub = el('ul', { id: `nav-sub-${item.id}`, class: 'nav-sub', ...(open ? {} : { hidden: '' }) }, ...children.map(child => el('li', {}, link(child))));
             const toggle = el('button', {
@@ -106,3 +109,29 @@ function renderAdminNav() {
 }
 
 renderAdminNav();
+
+(async () => {
+    const { data, error } = await db.from('content_items')
+        .select('id, slug, title, nav_label, sort_order')
+        .eq('kind', 'service')
+        .eq('status', 'published')
+        .eq('nav_visible', true)
+        .order('sort_order')
+        .order('title');
+    if (error || !Array.isArray(data) || !data.length) return;
+
+    const dynamicChildren = data.map(item => ({
+        label: item.title,
+        href: `content.html?slug=${encodeURIComponent(item.slug)}`,
+        id: `content-${item.id}`,
+        slug: item.slug,
+        child: true
+    }));
+    const dynamicNav = [];
+    for (const item of ADMIN_NAV) {
+        if (item.child) continue;
+        dynamicNav.push(item);
+        if (item.id === 'services') dynamicNav.push(...dynamicChildren);
+    }
+    renderAdminNav(dynamicNav);
+})();

@@ -109,17 +109,35 @@
         host.replaceChildren(addText('p', 'Bu sayfa yayında değil veya kaldırılmış.', 'notice'));
     };
 
+    const loadPage = async pageSlug => {
+        const dynamicResult = await db.from('content_items')
+            .select('kind, title, excerpt, body, seo_title, seo_description')
+            .eq('slug', pageSlug)
+            .eq('status', 'published')
+            .maybeSingle();
+        if (!dynamicResult.error && dynamicResult.data) {
+            return {
+                title: dynamicResult.data.title,
+                description: dynamicResult.data.seo_description || dynamicResult.data.excerpt || '',
+                blocks: Array.isArray(dynamicResult.data.body) ? dynamicResult.data.body : [],
+                seoTitle: dynamicResult.data.seo_title || dynamicResult.data.title
+            };
+        }
+
+        const legacyResult = await db.from('site_content').select('value').eq('key', 'cms.pages').maybeSingle();
+        if (legacyResult.error) return null;
+        const pages = Array.isArray(legacyResult.data?.value) ? legacyResult.data.value : [];
+        return pages.find(item => item.slug === pageSlug && item.status === 'published') || null;
+    };
+
     const render = async () => {
         if (!slug) return renderNotFound();
-        const { data, error } = await db.from('site_content').select('value').eq('key', 'cms.pages').maybeSingle();
-        if (error) return renderNotFound();
-        const pages = Array.isArray(data?.value) ? data.value : [];
-        const page = pages.find(item => item.slug === slug && item.status === 'published');
+        const page = await loadPage(slug);
         if (!page) return renderNotFound();
 
         const pageTitle = typeof CMS.normalizeHeading === 'function' ? CMS.normalizeHeading(page.title) : page.title;
         if (titleHost) titleHost.textContent = pageTitle;
-        document.title = `${pageTitle} | Dr. Orhan Gümüş`;
+        document.title = `${page.seoTitle || pageTitle} | Dr. Orhan Gümüş`;
         const description = document.querySelector('meta[name="description"]');
         if (description && page.description) description.setAttribute('content', page.description);
 
