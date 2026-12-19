@@ -68,14 +68,34 @@ document.querySelector('[data-site-footer]').innerHTML = `
     hotspot.className = 'header-hotspot';
     document.body.appendChild(hotspot);
     let hover = false;
-    const update = () => header.classList.toggle('is-away', scrollY > 140 && !hover && !header.contains(document.activeElement));
-    hotspot.addEventListener('mouseenter', () => { hover = true; update(); });
-    header.addEventListener('mouseenter', () => { hover = true; update(); });
+    let autoReveal = false;
+    let idleTimer = null;
+    const isDesktop = () => !matchMedia('(max-width: 850px)').matches;
+    const update = () => header.classList.toggle('is-away', scrollY > 140 && !hover && !autoReveal && !header.contains(document.activeElement));
+    const scheduleAutoReveal = () => {
+        clearTimeout(idleTimer);
+        if (!isDesktop()) return;
+        idleTimer = setTimeout(() => {
+            if (scrollY > 140 && !hover && header.classList.contains('is-away')) {
+                header.classList.add('is-auto-reveal');
+                autoReveal = true;
+                update();
+            }
+        }, 3000);
+    };
+    hotspot.addEventListener('mouseenter', () => { hover = true; clearTimeout(idleTimer); update(); });
+    header.addEventListener('mouseenter', () => { hover = true; clearTimeout(idleTimer); update(); });
     header.addEventListener('mouseleave', () => { hover = false; update(); });
     header.addEventListener('focusout', () => setTimeout(update));
     hotspot.addEventListener('mouseleave', () => { if (!header.matches(':hover')) { hover = false; update(); } });
-    addEventListener('scroll', update, { passive: true });
+    addEventListener('scroll', () => {
+        header.classList.remove('is-auto-reveal');
+        autoReveal = false;
+        update();
+        scheduleAutoReveal();
+    }, { passive: true });
     update();
+    scheduleAutoReveal();
 })();
 
 document.body.insertAdjacentHTML('beforeend', `<a class="whatsapp-float" href="${whatsappUrl}" data-cms-href="site.whatsapp" data-cms-href-format="wa" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ile yazın (yeni sekmede açılır)">WhatsApp</a>`);
