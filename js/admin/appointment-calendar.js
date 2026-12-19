@@ -63,6 +63,12 @@ function formatTime(date) {
     return date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
+function containingSlot(date) {
+    const slot = new Date(date);
+    slot.setMinutes(Math.floor(slot.getMinutes() / 30) * 30, 0, 0);
+    return slot;
+}
+
 function formatDate(date, options) {
     return date.toLocaleDateString('tr-TR', options);
 }
@@ -155,7 +161,7 @@ function timeGrid(days) {
                 });
                 appointments
                     .filter(row => {
-                        const date = appointmentDate(row);
+                        const date = containingSlot(appointmentDate(row));
                         return sameDay(date, day) && date.getHours() === hour && date.getMinutes() === minute;
                     })
                     .sort((first, second) => appointmentDate(first) - appointmentDate(second))

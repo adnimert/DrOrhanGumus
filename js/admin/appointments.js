@@ -200,11 +200,14 @@ async function saveEditor(event, forcedStatus = null) {
         }
     }
     if (date && (status === 'confirmed' || status === 'done')) {
+        const normalizedDate = new Date(date);
+        normalizedDate.setMinutes(Math.floor(normalizedDate.getMinutes() / 30) * 30, 0, 0);
         const occupied = rows.filter(item => {
             if (item.id === editingId || !item.scheduled_at) return false;
             if (item.status !== 'confirmed' && item.status !== 'done') return false;
             const scheduled = new Date(item.scheduled_at);
-            return scheduled.getTime() === date.getTime();
+            scheduled.setMinutes(Math.floor(scheduled.getMinutes() / 30) * 30, 0, 0);
+            return scheduled.getTime() === normalizedDate.getTime();
         }).length;
         if (occupied >= 2) {
             return setMessage(editorMessage, 'Bu 30 dakikalık saat diliminde 2 randevu dolu. Lütfen başka bir saat seçin.', 'error');
