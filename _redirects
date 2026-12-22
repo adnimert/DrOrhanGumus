@@ -1,3 +1,6 @@
+/hizmet/*                    /sayfa.html?slug=:splat  200
+/tedavi-suluk.html           /sayfa.html?slug=tedavi-suluk  200
+
 /services-2                  /tedavi-hacamat.html     301
 /kopyası-hacamat-tedavisi    /tedavi-suluk.html       301
 /kopyas%C4%B1-hacamat-tedavisi    /tedavi-suluk.html  301
