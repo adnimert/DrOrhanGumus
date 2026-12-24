@@ -15,9 +15,10 @@
     <header class="admin-header"><nav data-admin-nav aria-label="Yönetim menüsü"></nav></header>
     <main class="admin-main">
         <div class="toolbar">
-            <h1>Sayfalar</h1>
-            <button type="button" class="btn btn-add-content" data-new-page disabled>+ Yeni sayfa oluştur</button>
+            <h1>Eski sayfalar</h1>
+            <button type="button" class="btn btn-add-content" data-new-page disabled hidden>+ Yeni sayfa oluştur</button>
         </div>
+        <p class="hint">Yeni sayfaları ve tedavileri <a href="content.html">Dinamik içerikler</a> bölümünden oluşturun. Bu bölüm mevcut eski sayfaları korur.</p>
         <p class="message" data-pages-message role="status"></p>
         <div class="table-wrap">
             <table>
@@ -32,7 +33,7 @@
             </div>
             <form data-page-form>
                 <div class="row"><label for="page-title">Sayfa başlığı</label><input id="page-title" name="title" maxlength="120" required></div>
-                <div class="row"><label for="page-slug">Sayfa adresi (slug)</label><input id="page-slug" name="slug" maxlength="100" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required><p class="hint">Örnek: ozel-kampanya. Dinamik adres /sayfa.html?slug=ozel-kampanya şeklinde olur.</p></div>
+                <div class="row"><label for="page-slug">Sayfa adresi (slug)</label><input id="page-slug" name="slug" maxlength="100" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required><p class="hint">Örnek: ozel-kampanya. Dinamik adres /sayfa?slug=ozel-kampanya şeklinde olur.</p></div>
                 <div class="row"><label for="page-description">SEO açıklaması</label><textarea id="page-description" name="description" class="short" maxlength="300"></textarea></div>
                 <div class="row"><label for="page-status">Yayın durumu</label><select id="page-status" name="status"><option value="draft">Taslak</option><option value="published">Yayında</option></select></div>
                 <div class="row page-blocks-field"><label>İçerik blokları</label><div class="page-blocks-toolbar"><p class="hint">Blokları başlıklarına tıklayarak açıp düzenleyebilirsiniz.</p><button type="button" class="btn btn-add-content" data-add-block>+ Yeni içerik bloğu ekle</button></div><div data-block-list></div></div>

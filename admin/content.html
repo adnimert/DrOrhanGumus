@@ -9,6 +9,7 @@
     <script src="../js/vendor/supabase.js" defer></script>
     <script src="../js/supabase-client.js" defer></script>
     <script src="../js/admin/common.js?v=dynamic-content-v2" defer></script>
+    <script src="../js/admin/image-manager.js" defer></script>
     <script src="../js/admin/site-pages.js?v=dynamic-content-v1" defer></script>
 </head>
 <body data-page="content" data-content-source="content-items">
@@ -33,10 +34,14 @@
             <form data-page-form>
                 <div class="row"><label for="content-kind">İçerik türü</label><select id="content-kind" name="kind"><option value="page">Sayfa</option><option value="service">Tedavi</option></select></div>
                 <div class="row"><label for="content-title">Başlık</label><input id="content-title" name="title" maxlength="200" required></div>
-                <div class="row"><label for="content-slug">Adres (slug)</label><input id="content-slug" name="slug" maxlength="100" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required><p class="hint">Örnek: yeni-tedavi. Public adres /sayfa.html?slug=yeni-tedavi şeklindedir.</p></div>
-                <div class="row"><label for="content-description">Kısa ve SEO açıklaması</label><textarea id="content-description" name="description" class="short" maxlength="300"></textarea></div>
+                <div class="row"><label for="content-slug">Adres (slug)</label><input id="content-slug" name="slug" maxlength="100" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required><p class="hint">Örnek: yeni-tedavi. Public adres /sayfa?slug=yeni-tedavi şeklindedir.</p></div>
+                <div class="row"><label for="content-description">Kısa açıklama</label><textarea id="content-description" name="description" class="short" maxlength="300"></textarea></div>
+                <div class="row"><label for="content-seo-title">SEO başlığı</label><input id="content-seo-title" name="seoTitle" maxlength="200"></div>
+                <div class="row"><label for="content-seo-description">SEO açıklaması</label><textarea id="content-seo-description" name="seoDescription" class="short" maxlength="300"></textarea></div>
+                <div class="row"><label for="content-image-url">Kart görseli URL</label><input id="content-image-url" name="imageUrl" type="url" pattern="https://.*"></div>
+                <div class="row"><label for="content-image-alt">Kart görseli alt metni</label><input id="content-image-alt" name="imageAlt" maxlength="200"></div>
                 <div class="row"><label for="content-status">Yayın durumu</label><select id="content-status" name="status"><option value="draft">Taslak</option><option value="published">Yayında</option></select></div>
-                <div class="row"><label for="content-nav-label">Menü etiketi</label><input id="content-nav-label" name="navLabel" maxlength="100"></div>
+                <div class="row"><label for="content-nav-label">Kart kategorisi</label><input id="content-nav-label" name="navLabel" maxlength="100"></div>
                 <div class="row"><label for="content-sort-order">Sıra</label><input id="content-sort-order" name="sortOrder" type="number" min="0" step="1" value="0"></div>
                 <div class="row"><label><input name="navVisible" type="checkbox" checked> Menüde göster</label></div>
                 <div class="row page-blocks-field"><label>İçerik blokları</label><div class="page-blocks-toolbar"><p class="hint">Blokları başlıklarına tıklayarak açıp düzenleyebilirsiniz.</p><button type="button" class="btn btn-add-content" data-add-block>+ Yeni içerik bloğu ekle</button></div><div data-block-list></div></div>
@@ -47,6 +52,7 @@
                 </div>
                 <p class="message" data-editor-message role="status"></p>
             </form>
+            <div data-legacy-images hidden></div>
         </section>
     </main>
 </body>

@@ -37,6 +37,7 @@
         });
     }
     for (const container of document.querySelectorAll('[data-cms-list]')) {
+        if (['home.services', 'services.items'].includes(container.dataset.cmsList)) continue;
         const originals = [...container.querySelectorAll(':scope > [data-cms-item]')];
         if (!originals.length) continue;
         bindings.push({ kind: 'list', container, key: container.dataset.cmsList, template: originals[0].cloneNode(true), originals, applied: false });

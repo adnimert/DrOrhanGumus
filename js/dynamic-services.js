@@ -1,40 +1,43 @@
 (() => {
-    const container = document.querySelector('[data-cms-list="services.items"]');
-    if (!container) return;
+    const containers = [...document.querySelectorAll('[data-cms-list="services.items"], [data-cms-list="home.services"]')];
+    if (!containers.length) return;
 
-    const template = container.querySelector(':scope > [data-cms-item]');
-    if (!template) return;
-
-    let renderInFlight = false;
+    const views = containers.map(container => ({
+        container,
+        templates: [...container.querySelectorAll(':scope > [data-cms-item]')]
+    })).filter(view => view.templates.length);
 
     const renderDynamicServices = async () => {
-        if (renderInFlight) return;
-        renderInFlight = true;
-        try {
-            const { data, error } = await db.from('content_items')
+        const data = typeof window.getPublishedServices === 'function'
+            ? await window.getPublishedServices()
+            : (await db.from('content_items')
                 .select('slug, title, excerpt, image_url, image_alt, nav_label')
                 .eq('kind', 'service')
                 .eq('status', 'published')
                 .order('sort_order')
-                .order('title');
-            if (error || !Array.isArray(data) || !data.length) return;
+                .order('title')).data;
+        if (!data) return;
 
-            const items = data.map(item => ({
-                category: item.nav_label || 'TEDAVİ',
-                title: item.title,
-                text: item.excerpt || '',
-                image: item.image_url || '',
-                imageAlt: item.image_alt || '',
-                url: `hizmet/${encodeURIComponent(item.slug)}`
-            }));
+        views.forEach(({ container, templates }) => {
+            const items = container.dataset.cmsList === 'home.services' ? data.slice(0, 3) : data;
             container.replaceChildren(...items.map((item, index) => {
-                const node = template.cloneNode(true);
-                CMS.fillItem(node, item, index);
+                const template = templates.find(node => {
+                    const link = node.matches('[data-cms-field-href]') ? node : node.querySelector('[data-cms-field-href]');
+                    return link?.getAttribute('href') === `${item.slug}.html`;
+                });
+                const node = (template || templates[0]).cloneNode(true);
+                const fields = {
+                    category: item.nav_label || 'TEDAVİ',
+                    title: item.title,
+                    text: item.excerpt || '',
+                    imageAlt: item.image_alt || '',
+                    url: `/sayfa?slug=${encodeURIComponent(item.slug)}`
+                };
+                if (item.image_url || !template) fields.image = item.image_url || '';
+                CMS.fillItem(node, fields, index);
                 return node;
             }));
-        } finally {
-            renderInFlight = false;
-        }
+        });
     };
 
     document.addEventListener('cms:ready', renderDynamicServices);

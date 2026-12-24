@@ -45,8 +45,21 @@ window.applySiteLayout = (saved, root = document.documentElement) => {
         if (menu.length) {
             const current = location.pathname.replace(/\/+$/, '').split('/').pop() || 'index.html';
             const normalized = current.includes('.') ? current : `${current}.html`;
-            const links = menu.map(item => `<li><a href="${item.url}"${item.url === normalized || (item.url === 'services.html' && normalized.startsWith('tedavi-')) ? ' aria-current="page"' : ''}>${item.label}</a></li>`).join('');
-            document.querySelectorAll('.desktop-nav ul, .mobile-nav ul').forEach(list => { list.innerHTML = links; });
+            document.querySelectorAll('.desktop-nav > ul, .mobile-nav nav > ul').forEach(list => {
+                const links = menu.map(item => {
+                    const url = CMS.safeUrl(item.url);
+                    if (!url) return null;
+                    const entry = document.createElement('li');
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.textContent = item.label;
+                    if (url === normalized || (url === 'services.html' && normalized.startsWith('tedavi-'))) link.setAttribute('aria-current', 'page');
+                    entry.append(link);
+                    return entry;
+                }).filter(Boolean);
+                list.replaceChildren(...links);
+            });
+            window.updateTreatmentNavigation?.();
         }
     }
 };
@@ -85,6 +98,80 @@ document.querySelector('[data-site-header]').innerHTML = `
         <a class="button button-gold header-cta" href="contact.html">Randevu</a>
         <details class="mobile-nav"><summary aria-label="Menüyü aç"><span></span><span></span><span></span></summary><nav aria-label="Mobil menü"><ul>${navigation}</ul></nav></details>
     </div></header>`;
+
+let serviceRequest;
+window.getPublishedServices = () => {
+    if (typeof db === 'undefined') return Promise.resolve(null);
+    if (!serviceRequest) {
+        serviceRequest = Promise.resolve(db.from('content_items')
+            .select('slug, title, excerpt, image_url, image_alt, nav_label, nav_visible')
+            .eq('kind', 'service')
+            .eq('status', 'published')
+            .order('sort_order')
+            .order('title')).then(({ data, error }) => {
+            if (error || !Array.isArray(data)) {
+                serviceRequest = null;
+                return null;
+            }
+            return data;
+        }).catch(() => {
+            serviceRequest = null;
+            return null;
+        });
+    }
+    return serviceRequest;
+};
+
+window.updateTreatmentNavigation = async () => {
+    const services = await window.getPublishedServices();
+    if (!services) return;
+    const visible = services.filter(item => item.nav_visible);
+    document.querySelectorAll('.desktop-nav > ul, .mobile-nav nav > ul').forEach(list => {
+        const entry = [...list.children].find(item => {
+            const link = item.querySelector(':scope > a');
+            return link && ['/services', '/services.html'].includes(new URL(link.href, location.href).pathname);
+        });
+        if (!entry) return;
+        entry.classList.add('treatment-nav');
+        entry.querySelector(':scope > .treatment-menu-toggle')?.remove();
+        entry.querySelector(':scope > .treatment-submenu')?.remove();
+        if (!visible.length) return;
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'treatment-menu-toggle';
+        toggle.setAttribute('aria-label', 'Tedavi menüsünü aç');
+        toggle.setAttribute('aria-expanded', 'false');
+        const submenu = document.createElement('ul');
+        submenu.className = 'treatment-submenu';
+        submenu.hidden = true;
+        visible.forEach(item => {
+            const child = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = `/sayfa?slug=${encodeURIComponent(item.slug)}`;
+            link.textContent = item.title;
+            if (new URLSearchParams(location.search).get('slug') === item.slug) link.setAttribute('aria-current', 'page');
+            child.append(link);
+            submenu.append(child);
+        });
+        const close = () => {
+            submenu.hidden = true;
+            toggle.setAttribute('aria-expanded', 'false');
+        };
+        toggle.addEventListener('click', () => {
+            const expanded = toggle.getAttribute('aria-expanded') === 'true';
+            submenu.hidden = expanded;
+            toggle.setAttribute('aria-expanded', String(!expanded));
+        });
+        entry.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                close();
+                toggle.focus();
+            }
+        });
+        entry.append(toggle, submenu);
+    });
+};
+window.updateTreatmentNavigation();
 
 document.querySelector('[data-site-footer]').innerHTML = `
     <footer class="site-footer"><div class="container footer-grid">

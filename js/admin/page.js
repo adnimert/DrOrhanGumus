@@ -26,6 +26,7 @@ function scanPage(doc) {
         if (element.closest('[data-cms-item]') && !element.dataset.cmsList) continue;
         if (element.dataset.cmsAdmin === 'off') continue;
         if (element.dataset.cmsList) {
+            if (['home.services', 'services.items'].includes(element.dataset.cmsList)) continue;
             const items = [...element.querySelectorAll(':scope > [data-cms-item]')];
             if (!items.length) continue;
             sectionFor(element).fields.push({
@@ -251,6 +252,10 @@ async function loadSections() {
 
 requireAdmin().then(async session => {
     if (!session) return;
+    if (['tedavi-hacamat', 'tedavi-suluk', 'tedavi-akupunktur', 'tedavi-prp', 'tedavi-iv', 'tedavi-ozon'].includes(pageId)) {
+        location.replace(`content.html?slug=${encodeURIComponent(pageId)}`);
+        return;
+    }
     if (!pageDef) {
         titleEl.textContent = 'Sayfa bulunamadı';
         return;

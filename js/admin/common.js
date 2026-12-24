@@ -36,7 +36,6 @@ const ADMIN_NAV = [
     { label: 'Değişiklik geçmişi', href: 'history.html', id: 'history' },
     { group: 'Sayfalar' },
     { label: 'Dinamik içerikler', href: 'content.html', id: 'content' },
-    { label: 'Tüm sayfalar', href: 'pages.html', id: 'pages' },
     { label: 'Ana sayfa', href: 'page.html?p=home', id: 'home' },
     { label: 'Hakkımda', href: 'page.html?p=about', id: 'about' },
     { label: 'Ödüller', href: 'page.html?p=awards', id: 'awards' },
@@ -44,12 +43,12 @@ const ADMIN_NAV = [
     { label: 'Görüşme hazırlığı', href: 'page.html?p=hazirlik', id: 'hazirlik' },
     { label: 'Öneriler', href: 'posts.html?s=oneriler', id: 'oneriler' },
     { label: 'Tedaviler', href: 'page.html?p=services', id: 'services', parent: true },
-    { label: 'Hacamat', href: 'page.html?p=tedavi-hacamat', id: 'tedavi-hacamat', child: true },
-    { label: 'Sülük tedavisi', href: 'page.html?p=tedavi-suluk', id: 'tedavi-suluk', child: true },
-    { label: 'Akupunktur', href: 'page.html?p=tedavi-akupunktur', id: 'tedavi-akupunktur', child: true },
-    { label: 'PRP', href: 'page.html?p=tedavi-prp', id: 'tedavi-prp', child: true },
-    { label: 'IV terapiler', href: 'page.html?p=tedavi-iv', id: 'tedavi-iv', child: true },
-    { label: 'Ozon uygulamaları', href: 'page.html?p=tedavi-ozon', id: 'tedavi-ozon', child: true },
+    { label: 'Hacamat', href: 'content.html?slug=tedavi-hacamat', id: 'tedavi-hacamat', child: true },
+    { label: 'Sülük tedavisi', href: 'content.html?slug=tedavi-suluk', id: 'tedavi-suluk', child: true },
+    { label: 'Akupunktur', href: 'content.html?slug=tedavi-akupunktur', id: 'tedavi-akupunktur', child: true },
+    { label: 'PRP', href: 'content.html?slug=tedavi-prp', id: 'tedavi-prp', child: true },
+    { label: 'IV terapiler', href: 'content.html?slug=tedavi-iv', id: 'tedavi-iv', child: true },
+    { label: 'Ozon uygulamaları', href: 'content.html?slug=tedavi-ozon', id: 'tedavi-ozon', child: true },
     { label: 'Testler', href: 'page.html?p=testler', id: 'testler' },
     { label: 'Yayınlarım', href: 'posts.html?s=yayinlar', id: 'yayinlar' },
     { label: 'Blog', href: 'posts.html?s=blog', id: 'blog' },
@@ -78,7 +77,7 @@ function renderAdminNav(navItems = ADMIN_NAV) {
         else if (item.parent) {
             const children = [];
             while (navItems[i + 1]?.child) children.push(navItems[++i]);
-            const open = item.id === current || children.some(child => child.id === current);
+            const open = item.id === current || children.some(child => child.id === current || (currentSlug && child.slug === currentSlug));
             const sub = el('ul', { id: `nav-sub-${item.id}`, class: 'nav-sub', ...(open ? {} : { hidden: '' }) }, ...children.map(child => el('li', {}, link(child))));
             const toggle = el('button', {
                 type: 'button',
@@ -118,7 +117,7 @@ renderAdminNav();
         .eq('nav_visible', true)
         .order('sort_order')
         .order('title');
-    if (error || !Array.isArray(data) || !data.length) return;
+    if (error || !Array.isArray(data)) return;
 
     const dynamicChildren = data.map(item => ({
         label: item.title,

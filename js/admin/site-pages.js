@@ -6,6 +6,7 @@ const form = document.querySelector('[data-page-form]');
 const preview = document.querySelector('[data-page-preview]');
 const blockList = document.querySelector('[data-block-list]');
 const editorMessage = document.querySelector('[data-editor-message]');
+const legacyImages = document.querySelector('[data-legacy-images]');
 const newPageButton = document.querySelector('[data-new-page]');
 const requestedSlug = new URLSearchParams(location.search).get('slug')?.trim().toLowerCase();
 
@@ -14,6 +15,7 @@ let currentId = null;
 let currentBlocks = [];
 let pageLoadInFlight = false;
 let mutationInFlight = false;
+let otherSourceSlugs = new Set();
 const dynamicContentMode = document.body.dataset.contentSource === 'content-items';
 let contentLoadFailed = false;
 
@@ -34,7 +36,7 @@ function setMessage(node, text, kind) {
 function normalizeContentItem(item) {
     return {
         ...item,
-        description: item.excerpt || item.seo_description || '',
+        description: item.excerpt || '',
         blocks: Array.isArray(item.body) ? item.body : []
     };
 }
@@ -54,7 +56,7 @@ function blockDefaults(type) {
     if (type === 'hero') return { type, title: '', body: '', buttonLabel: '', buttonUrl: '' };
     if (type === 'list') return { type, title: '', items: [''] };
     if (type === 'faq') return { type, title: '', items: [{ question: '', answer: '' }] };
-    if (type === 'image') return { type, url: '', alt: '', caption: '' };
+    if (type === 'image') return { type, url: '', alt: '', caption: '', slot: '' };
     if (type === 'button') return { type, label: '', url: '' };
     return { type: 'paragraph', title: '', body: '' };
 }
@@ -64,17 +66,22 @@ async function loadPages() {
     pageLoadInFlight = true;
     try {
         if (dynamicContentMode) {
-            const { data, error } = await db.from('content_items')
-                .select('id, kind, slug, title, excerpt, status, body, nav_label, nav_visible, sort_order, seo_title, seo_description, published_at')
-                .order('kind')
-                .order('sort_order')
-                .order('title');
-            if (error) {
+            const [itemsResult, legacyResult] = await Promise.all([
+                db.from('content_items')
+                    .select('id, kind, slug, title, excerpt, status, body, image_url, image_alt, nav_label, nav_visible, sort_order, seo_title, seo_description, published_at')
+                    .order('kind')
+                    .order('sort_order')
+                    .order('title'),
+                db.from('site_content').select('value').eq('key', 'cms.pages').maybeSingle()
+            ]);
+            if (itemsResult.error || legacyResult.error) {
                 contentLoadFailed = true;
-                setMessage(listMessage, 'Dinamik içerikler yüklenemedi. Önce migration uygulanmalı: ' + error.message, 'error');
+                setMessage(listMessage, 'İçerikler yüklenemedi: ' + (itemsResult.error || legacyResult.error).message, 'error');
                 return;
             }
-            pages = (data || []).map(normalizeContentItem);
+            const legacyPages = Array.isArray(legacyResult.data?.value) ? legacyResult.data.value : [];
+            otherSourceSlugs = new Set(legacyPages.map(page => page.slug));
+            pages = (itemsResult.data || []).map(normalizeContentItem);
             renderList();
             if (requestedSlug) {
                 const requestedPage = pages.find(item => item.slug === requestedSlug);
@@ -83,12 +90,17 @@ async function loadPages() {
             }
             return;
         }
-        const { data, error } = await db.from('site_content').select('value').eq('key', 'cms.pages').maybeSingle();
-        if (error) {
-            setMessage(listMessage, 'Sayfalar yüklenemedi: ' + error.message, 'error');
+        const [legacyResult, itemsResult] = await Promise.all([
+            db.from('site_content').select('value').eq('key', 'cms.pages').maybeSingle(),
+            db.from('content_items').select('slug')
+        ]);
+        if (legacyResult.error || itemsResult.error) {
+            contentLoadFailed = true;
+            setMessage(listMessage, 'Sayfalar yüklenemedi: ' + (legacyResult.error || itemsResult.error).message, 'error');
             return;
         }
-        pages = Array.isArray(data?.value) ? data.value : [];
+        otherSourceSlugs = new Set((itemsResult.data || []).map(page => page.slug));
+        pages = Array.isArray(legacyResult.data?.value) ? legacyResult.data.value : [];
         renderList();
     } finally {
         pageLoadInFlight = false;
@@ -104,7 +116,7 @@ function renderList() {
     setMessage(listMessage, '');
     pages.forEach(page => {
         const row = document.createElement('tr');
-        const title = el('td', {}, el('strong', { text: page.title }), el('div', { class: 'hint', text: `/sayfa.html?slug=${page.slug}` }));
+        const title = el('td', {}, el('strong', { text: page.title }), el('div', { class: 'hint', text: `/sayfa?slug=${page.slug}` }));
         const kind = el('td', { text: page.kind === 'service' ? 'Tedavi' : 'Sayfa' });
         const status = el('td', {}, el('span', { class: 'badge' + (page.status === 'published' ? ' live' : ''), text: page.status === 'published' ? 'Yayında' : 'Taslak' }));
         const blocks = el('td', { text: String(page.blocks?.length || 0) });
@@ -186,6 +198,7 @@ function renderBlocks() {
             controls.push(inputField('Görsel adresi', block.url, value => { block.url = value; }));
             controls.push(inputField('Alternatif metin', block.alt, value => { block.alt = value; }));
             controls.push(inputField('Alt yazı', block.caption, value => { block.caption = value; }));
+            controls.push(inputField('Görsel yuvası', block.slot, value => { block.slot = value; }));
         } else if (block.type === 'button') {
             controls.push(inputField('Buton yazısı', block.label, value => { block.label = value; }));
             controls.push(inputField('Buton adresi', block.url, value => { block.url = value; }));
@@ -218,15 +231,33 @@ function openPage(id) {
     if (form.elements.kind) form.elements.kind.value = page.kind || 'page';
     form.elements.description.value = page.description || '';
     form.elements.status.value = page.status || 'draft';
+    if (form.elements.seoTitle) form.elements.seoTitle.value = page.seo_title || '';
+    if (form.elements.seoDescription) form.elements.seoDescription.value = page.seo_description || '';
+    if (form.elements.imageUrl) form.elements.imageUrl.value = page.image_url || '';
+    if (form.elements.imageAlt) form.elements.imageAlt.value = page.image_alt || '';
     if (form.elements.navLabel) form.elements.navLabel.value = page.nav_label || '';
     if (form.elements.navVisible) form.elements.navVisible.checked = page.nav_visible !== false;
     if (form.elements.sortOrder) form.elements.sortOrder.value = String(page.sort_order || 0);
     currentBlocks = JSON.parse(JSON.stringify(page.blocks || []));
     editorTitle.textContent = 'Sayfayı düzenle';
-    preview.href = `../sayfa.html?slug=${encodeURIComponent(page.slug)}`;
+    preview.href = `/sayfa?slug=${encodeURIComponent(page.slug)}&preview=1`;
     preview.hidden = false;
     editor.hidden = false;
     renderBlocks();
+    if (legacyImages) {
+        legacyImages.replaceChildren();
+        legacyImages.hidden = page.slug !== 'tedavi-hacamat';
+        if (!legacyImages.hidden && typeof mountImageManager === 'function') {
+            [
+                ['tedavi.hacamat.clinic', 'Klinik hazırlık görseli'],
+                ['tedavi.hacamat.cups', 'Kupa setleri görseli']
+            ].forEach(([slot, title]) => {
+                const section = el('section', { class: 'card' }, el('h3', { text: title }));
+                legacyImages.append(section);
+                mountImageManager(section, slot, '', { zoom: false });
+            });
+        }
+    }
     editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -241,6 +272,7 @@ function openNewPage() {
     preview.hidden = true;
     editor.hidden = false;
     renderBlocks();
+    if (legacyImages) legacyImages.hidden = true;
     editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -255,12 +287,18 @@ async function savePages(event) {
         setMessage(editorMessage, 'Bu sayfa adresi zaten kullanılıyor.', 'error');
         return;
     }
+    const originalSlug = pages.find(page => page.id === currentId)?.slug;
+    if (otherSourceSlugs.has(slug) && (!dynamicContentMode || originalSlug !== slug)) {
+        setMessage(editorMessage, 'Bu adres diğer içerik kaynağında kullanılıyor.', 'error');
+        return;
+    }
     setMutationBusy(true);
     try {
         const id = currentId || crypto.randomUUID();
         const description = form.elements.description.value.trim();
         const status = form.elements.status.value;
         if (dynamicContentMode) {
+            const existing = pages.find(page => page.id === currentId);
             const { data, error } = await db.from('content_items').upsert({
                 id,
                 kind,
@@ -269,13 +307,15 @@ async function savePages(event) {
                 excerpt: description || null,
                 status,
                 body: currentBlocks,
-                nav_label: form.elements.navLabel?.value.trim() || title,
+                image_url: form.elements.imageUrl.value.trim() || null,
+                image_alt: form.elements.imageAlt.value.trim(),
+                nav_label: form.elements.navLabel?.value.trim() || null,
                 nav_visible: form.elements.navVisible?.checked !== false,
                 sort_order: Number(form.elements.sortOrder?.value || 0),
-                seo_title: title,
-                seo_description: description || null,
-                published_at: status === 'published' ? new Date().toISOString() : null
-            }, { onConflict: 'id' }).select('id, kind, slug, title, excerpt, status, body, nav_label, nav_visible, sort_order, seo_title, seo_description, published_at').single();
+                seo_title: form.elements.seoTitle.value.trim() || null,
+                seo_description: form.elements.seoDescription.value.trim() || null,
+                published_at: status === 'published' ? existing?.published_at || new Date().toISOString() : null
+            }, { onConflict: 'id' }).select('id, kind, slug, title, excerpt, status, body, image_url, image_alt, nav_label, nav_visible, sort_order, seo_title, seo_description, published_at').single();
             if (error) {
                 setMessage(editorMessage, 'Kaydedilemedi: ' + error.message, 'error');
                 return;
@@ -283,6 +323,8 @@ async function savePages(event) {
             const savedPage = normalizeContentItem(data);
             pages = currentId ? pages.map(item => item.id === currentId ? savedPage : item) : [...pages, savedPage];
             currentId = id;
+            preview.href = `/sayfa?slug=${encodeURIComponent(slug)}&preview=1`;
+            preview.hidden = false;
             renderList();
             setMessage(editorMessage, 'Dinamik içerik kaydedildi.', 'ok');
             return;

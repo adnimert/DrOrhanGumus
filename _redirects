@@ -1,6 +1,15 @@
-/hizmet/*                    /sayfa.html?slug=:splat  200
-/tedavi-suluk                /sayfa.html?slug=tedavi-suluk  200
-/tedavi-suluk.html           /sayfa.html?slug=tedavi-suluk  200
+/tedavi-hacamat              /sayfa?slug=tedavi-hacamat  302
+/tedavi-hacamat.html         /sayfa?slug=tedavi-hacamat  302
+/tedavi-suluk                /sayfa?slug=tedavi-suluk  302
+/tedavi-suluk.html           /sayfa?slug=tedavi-suluk  302
+/tedavi-akupunktur           /sayfa?slug=tedavi-akupunktur  302
+/tedavi-akupunktur.html      /sayfa?slug=tedavi-akupunktur  302
+/tedavi-prp                  /sayfa?slug=tedavi-prp  302
+/tedavi-prp.html             /sayfa?slug=tedavi-prp  302
+/tedavi-iv                   /sayfa?slug=tedavi-iv  302
+/tedavi-iv.html              /sayfa?slug=tedavi-iv  302
+/tedavi-ozon                 /sayfa?slug=tedavi-ozon  302
+/tedavi-ozon.html            /sayfa?slug=tedavi-ozon  302
 
 /services-2                  /tedavi-hacamat.html     301
 /kopyası-hacamat-tedavisi    /tedavi-suluk.html       301
@@ -14,3 +23,4 @@
 /contact-2                   /contact.html            301
 /gizlilik-politikası         /privacy.html            301
 /gizlilik-politikas%C4%B1    /privacy.html            301
+/hizmet/*                    /sayfa?slug=:splat       302
